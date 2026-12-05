@@ -35,18 +35,18 @@
   <style>
     :root {
       --bg: #f2f2f7;
-      --glass: rgba(255, 255, 255, 0.95);
+      --glass: rgba(255, 255, 255, 0.94);
       --card: #ffffff;
       --text: #1c1c1e;
       --muted: #6e6e73;
       --accent: #007aff;
-      --accent-soft: rgba(0, 122, 255, 0.1);
+      --accent-soft: rgba(0, 122, 255, 0.11);
       --green: #248a3d;
-      --green-soft: rgba(52, 199, 89, 0.13);
+      --green-soft: rgba(52, 199, 89, 0.14);
       --amber: #b25000;
       --amber-soft: rgba(255, 149, 0, 0.14);
       --danger: #ff3b30;
-      --danger-soft: rgba(255, 59, 48, 0.11);
+      --danger-soft: rgba(255, 59, 48, 0.12);
       --border: rgba(0, 0, 0, 0.07);
       --radius: 22px;
       --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
@@ -72,7 +72,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 14px 12px 56px;
+      padding: 16px 14px 56px;
     }
 
     .app {
@@ -81,33 +81,64 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+    }
+
+    .pc-main-grid,
+    .pc-side-col {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Enhanced PC / Desktop Layout */
+    @media (min-width: 820px) {
+      body {
+        padding: 28px 24px 64px;
+      }
+
+      .app {
+        max-width: 960px;
+      }
+
+      .pc-main-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+        gap: 20px;
+      }
+
+      .guest-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
     }
 
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 4px 2px;
+      gap: 10px;
+      padding: 4px 4px;
     }
 
     .brand h1 {
-      font-size: 1.28rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
 
     .brand p {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
     .cloud-pill {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--green-soft);
       color: var(--green);
@@ -118,12 +149,12 @@
       width: 100%;
       min-width: 0;
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.04);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
     }
 
     .segment {
@@ -150,7 +181,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: all 0.22s var(--ios-ease);
+      transition: all 0.2s var(--ios-ease);
     }
 
     .segment button.active {
@@ -193,7 +224,6 @@
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
-      transition: all 0.2s var(--ios-ease);
     }
 
     .q-pill.active {
@@ -312,7 +342,7 @@
       gap: 8px;
     }
 
-    /* iOS Minimalist Pill / Squircle Buttons */
+    /* iOS Minimalist Pill Buttons */
     .btn {
       width: 100%;
       min-width: 0;
@@ -320,9 +350,9 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 11px 10px;
+      padding: 11px 12px;
       border-radius: 999px;
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       font-weight: 600;
       letter-spacing: -0.01em;
       border: 1px solid transparent;
@@ -504,7 +534,7 @@
 
     .preview-img {
       width: 100%;
-      max-height: 210px;
+      max-height: 220px;
       object-fit: cover;
       border-radius: 16px;
       border: 1px solid var(--border);
@@ -590,7 +620,7 @@
     }
 
     .list-head h3 {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
     }
 
@@ -667,7 +697,7 @@
     .small-btn {
       border: none;
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
@@ -858,119 +888,125 @@
       <span class="cloud-pill" id="cloudStatusPill">Live Map Ready</span>
     </header>
 
-    <section class="card">
-      <div class="segment">
-        <button type="button" id="singleTab" onclick="setMode('single')">Single QR</button>
-        <button type="button" id="albumTab" onclick="setMode('album')">Batch QR</button>
-        <button type="button" id="mapTab" class="active" onclick="setMode('map')">Map QR</button>
-      </div>
-
-      <div class="quality-bar">
-        <span id="qualityDesc"><b>High HD:</b> Sharp 2400px, saves ~8x credits</span>
-        <div class="q-toggle-group">
-          <button type="button" id="qSmartBtn" class="q-pill active" onclick="setQualityMode('smart')">High HD</button>
-          <button type="button" id="qRawBtn" class="q-pill" onclick="setQualityMode('raw')">Raw</button>
+    <div class="pc-main-grid">
+      <!-- LEFT COLUMN: CONTROLS, QUEUE & PROGRESS -->
+      <section class="card">
+        <div class="segment">
+          <button type="button" id="singleTab" onclick="setMode('single')">Single QR</button>
+          <button type="button" id="albumTab" onclick="setMode('album')">Batch QR</button>
+          <button type="button" id="mapTab" class="active" onclick="setMode('map')">Map QR</button>
         </div>
-      </div>
 
-      <div class="row-2">
-        <input type="text" id="eventNameInput" class="input" placeholder="Guest / Event Name" />
-        <div class="pin-input-wrap">
-          <input type="text" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-Digit PIN" autocomplete="off" />
-          <button type="button" class="pin-auto-btn" onclick="generateRandomPin()" title="Auto 4-digit PIN">Auto</button>
+        <div class="quality-bar">
+          <span id="qualityDesc"><b>High HD:</b> Sharp 2400px, saves ~8x credits</span>
+          <div class="q-toggle-group">
+            <button type="button" id="qSmartBtn" class="q-pill active" onclick="setQualityMode('smart')">High HD</button>
+            <button type="button" id="qRawBtn" class="q-pill" onclick="setQualityMode('raw')">Raw</button>
+          </div>
         </div>
-      </div>
 
-      <div class="map-row" id="mapKeyRow">
-        <input type="text" id="mapKeyInput" class="input" placeholder="QR Map ID (e.g. WED-HALL-01)" />
-        <button type="button" class="gen-key-btn" onclick="generateMapId()">New ID</button>
-      </div>
-
-      <div class="info-pill" id="modeHint">
-        <b>Map QR:</b> Ek baar QR print karke chipka do—baad me usi Map ID par naye photos add karoge toh QR bilkul nahi badlega aur photos live update hongi.
-      </div>
-
-      <div class="btn-grid-3">
-        <button type="button" class="btn btn-primary" onclick="pickCamera()">Phone Cam</button>
-        <button type="button" class="btn btn-secondary" onclick="pickGallery()">Multi Photos</button>
-        <button type="button" class="btn btn-cam" onclick="openCameraConnectModal()">Sony / OTG</button>
-      </div>
-
-      <input type="file" id="cameraPicker" class="file-hidden" accept="image/*" capture="environment" />
-      <input type="file" id="galleryPicker" class="file-hidden" accept="image/*,.jpg,.jpeg,.png,.heic,.webp" multiple />
-      <input type="file" id="otgPicker" class="file-hidden" accept="*/*" multiple />
-
-      <div class="queue-box" id="queueBox">
-        <div class="queue-head">
-          <span id="queueCountText">0 photos selected</span>
-          <button type="button" class="danger-text" onclick="clearQueue()">Clear</button>
+        <div class="row-2">
+          <input type="text" id="eventNameInput" class="input" placeholder="Guest / Event Name" />
+          <div class="pin-input-wrap">
+            <input type="text" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-Digit PIN" autocomplete="off" />
+            <button type="button" class="pin-auto-btn" onclick="generateRandomPin()" title="Auto 4-digit PIN">Auto</button>
+          </div>
         </div>
-        <div class="queue-strip" id="queueStrip"></div>
-        <div class="btn-grid">
-          <button type="button" class="btn btn-secondary" onclick="pickGallery()">+ Add More</button>
-          <button type="button" class="btn btn-primary" onclick="startQueuedUpload()">Upload & Update QR</button>
+
+        <div class="map-row" id="mapKeyRow">
+          <input type="text" id="mapKeyInput" class="input" placeholder="QR Map ID (e.g. WED-HALL-01)" />
+          <button type="button" class="gen-key-btn" onclick="generateMapId()">New ID</button>
         </div>
-      </div>
 
-      <div class="progress-box" id="progressBox">
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
+        <div class="info-pill" id="modeHint">
+          <b>Map QR:</b> Ek baar QR print karke chipka do—baad me usi Map ID par naye photos add ya remove karoge toh QR bilkul nahi badlega aur photos live update hongi.
         </div>
-        <div class="progress-meta">
-          <span id="progressStatus">Optimizing & uploading...</span>
-          <span id="progressPct">0%</span>
+
+        <div class="btn-grid-3">
+          <button type="button" class="btn btn-primary" onclick="pickCamera()">Phone Cam</button>
+          <button type="button" class="btn btn-secondary" onclick="pickGallery()">Multi Photos</button>
+          <button type="button" class="btn btn-cam" onclick="openCameraConnectModal()">Sony / OTG</button>
         </div>
+
+        <input type="file" id="cameraPicker" class="file-hidden" accept="image/*" capture="environment" />
+        <input type="file" id="galleryPicker" class="file-hidden" accept="image/*,.jpg,.jpeg,.png,.heic,.webp" multiple />
+        <input type="file" id="otgPicker" class="file-hidden" accept="*/*" multiple />
+
+        <div class="queue-box" id="queueBox">
+          <div class="queue-head">
+            <span id="queueCountText">0 photos selected</span>
+            <button type="button" class="danger-text" onclick="clearQueue()">Clear</button>
+          </div>
+          <div class="queue-strip" id="queueStrip"></div>
+          <div class="btn-grid">
+            <button type="button" class="btn btn-secondary" onclick="pickGallery()">+ Add More</button>
+            <button type="button" class="btn btn-primary" onclick="startQueuedUpload()">Upload & Update QR</button>
+          </div>
+        </div>
+
+        <div class="progress-box" id="progressBox">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progressStatus">Optimizing & uploading...</span>
+            <span id="progressPct">0%</span>
+          </div>
+        </div>
+
+        <div class="retry-banner" id="retryBanner">
+          <span id="retryText">2 photo(s) failed to upload</span>
+          <button type="button" class="small-btn btn-qr" onclick="retryFailedFiles()">Retry Failed</button>
+        </div>
+
+        <div class="error-banner" id="errorBanner"></div>
+      </section>
+
+      <!-- RIGHT COLUMN: QR RESULT & SAVED LIST -->
+      <div class="pc-side-col">
+        <section class="card result-card" id="resultCard">
+          <div class="preview-box" onclick="openPreview(activePreviewUrl)">
+            <img id="resultPreview" class="preview-img" alt="Uploaded Photo" />
+            <span class="badge-chip" id="resultBadge">High HD</span>
+          </div>
+
+          <div class="thumb-strip" id="thumbStrip"></div>
+
+          <div class="btn-grid" id="photoRemoveRow" style="display: none;">
+            <button type="button" class="btn btn-danger-soft" onclick="removeSelectedPhotoFromRecord()">Remove Photo</button>
+            <button type="button" class="btn btn-cam" onclick="addMoreToActiveMap()">+ Add Photos</button>
+          </div>
+
+          <div class="qr-box">
+            <div id="qrCodeBox"></div>
+          </div>
+
+          <p class="scan-text" id="qrCaption">Scan QR code to view & download photos</p>
+
+          <div class="pin-manage-bar">
+            <span id="activePinStatusText">PIN Lock: OFF (Public Access)</span>
+            <button type="button" class="small-btn btn-qr" onclick="openEditPinModal()">Set / Edit PIN</button>
+          </div>
+
+          <div class="btn-grid">
+            <button type="button" class="btn btn-primary" onclick="downloadQrPassCard()">Save QR Pass</button>
+            <button type="button" class="btn btn-cam" onclick="shareQrPassCard()">WhatsApp Share</button>
+          </div>
+          <div class="btn-grid">
+            <button type="button" class="btn btn-secondary" onclick="copyLink()">Copy Link</button>
+            <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Guest Link</a>
+          </div>
+        </section>
+
+        <section class="card" id="savedCard" style="display: none;">
+          <div class="list-head">
+            <h3>Saved Events, Batches & Map QRs</h3>
+            <button type="button" class="danger-text" onclick="deleteAllSaved()">Delete All</button>
+          </div>
+          <div class="saved-list" id="savedList"></div>
+        </section>
       </div>
-
-      <div class="retry-banner" id="retryBanner">
-        <span id="retryText">2 photo(s) failed to upload</span>
-        <button type="button" class="small-btn btn-qr" onclick="retryFailedFiles()">Retry Failed</button>
-      </div>
-
-      <div class="error-banner" id="errorBanner"></div>
-    </section>
-
-    <section class="card result-card" id="resultCard">
-      <div class="preview-box" onclick="openPreview(activePreviewUrl)">
-        <img id="resultPreview" class="preview-img" alt="Uploaded Photo" />
-        <span class="badge-chip" id="resultBadge">High HD</span>
-      </div>
-
-      <div class="thumb-strip" id="thumbStrip"></div>
-
-      <div class="btn-grid" id="photoRemoveRow" style="display: none;">
-        <button type="button" class="btn btn-danger-soft" onclick="removeSelectedPhotoFromRecord()">Remove Photo</button>
-        <button type="button" class="btn btn-cam" onclick="addMoreToActiveMap()">+ Add Photos</button>
-      </div>
-
-      <div class="qr-box">
-        <div id="qrCodeBox"></div>
-      </div>
-
-      <p class="scan-text" id="qrCaption">Scan QR code to view & download photos</p>
-
-      <div class="pin-manage-bar">
-        <span id="activePinStatusText">PIN Lock: OFF (Public Access)</span>
-        <button type="button" class="small-btn btn-qr" onclick="openEditPinModal()">Set / Edit PIN</button>
-      </div>
-
-      <div class="btn-grid">
-        <button type="button" class="btn btn-primary" onclick="downloadQrPassCard()">Save QR Pass</button>
-        <button type="button" class="btn btn-cam" onclick="shareQrPassCard()">WhatsApp Share</button>
-      </div>
-      <div class="btn-grid">
-        <button type="button" class="btn btn-secondary" onclick="copyLink()">Copy Link</button>
-        <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Link</a>
-      </div>
-    </section>
-
-    <section class="card" id="savedCard" style="display: none;">
-      <div class="list-head">
-        <h3>Saved Events, Batches & Map QRs</h3>
-        <button type="button" class="danger-text" onclick="deleteAllSaved()">Delete All</button>
-      </div>
-      <div class="saved-list" id="savedList"></div>
-    </section>
+    </div>
   </main>
 
   <!-- GUEST VIEW -->
@@ -1421,7 +1457,7 @@
           rev: Date.now(),
           deletedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true }).catch(() => {});
-        await db.collection(FIRESTORE_COLLECTION).doc(docId).delete();
+        await db.collection(FIRESTORE_COLLECTION).doc(docId).delete().catch(() => {});
       } catch (e) {
         console.log("Firestore delete error:", e.message || e);
       }
@@ -1430,7 +1466,8 @@
     async function fetchGalleryFromFirebase(docId) {
       if (typeof db === "undefined" || !docId) return null;
       try {
-        const snap = await db.collection(FIRESTORE_COLLECTION).doc(docId).get({ source: "server" }).catch(() => db.collection(FIRESTORE_COLLECTION).doc(docId).get());
+        const snap = await db.collection(FIRESTORE_COLLECTION).doc(docId).get({ source: "server" })
+          .catch(() => db.collection(FIRESTORE_COLLECTION).doc(docId).get());
         return snap.exists ? snap.data() : null;
       } catch (e) {
         return null;
@@ -1488,7 +1525,7 @@
         if (!document.getElementById("mapKeyInput").value.trim()) {
           generateMapId();
         }
-        hint.innerHTML = "<b>Map QR:</b> Ek baar QR print karke chipka do—baad me usi Map ID par naye photos add karoge toh QR bilkul nahi badlega aur photos live update hongi.";
+        hint.innerHTML = "<b>Map QR:</b> Ek baar QR print karke chipka do—baad me usi Map ID par naye photos add ya remove karoge toh QR bilkul nahi badlega aur photos live update hongi.";
       }
     }
 
@@ -1771,15 +1808,14 @@
         const existingIdx = savedRecords.findIndex((r) => r.type === "map" && r.mapKey === mapKey);
         const existingLocal = existingIdx !== -1 ? savedRecords[existingIdx] : null;
 
-        const baseIds = (existingCloudDoc && Array.isArray(existingCloudDoc.fileIds) && existingCloudDoc.fileIds.length)
+        const baseIds = (existingCloudDoc && existingCloudDoc.status !== "deleted" && Array.isArray(existingCloudDoc.fileIds))
           ? existingCloudDoc.fileIds
           : (existingLocal?.fileIds || []);
 
         const removedSet = new Set([
-          ...(existingCloudDoc?.removedIds || []),
+          ...(existingCloudDoc?.status !== "deleted" ? (existingCloudDoc?.removedIds || []) : []),
           ...(existingLocal?.removedIds || [])
         ]);
-        // Re-adding a file explicitly clears it from removedSet
         newFileIds.forEach((fid) => removedSet.delete(fid));
 
         const mergedIds = Array.from(new Set([...baseIds, ...newFileIds])).filter((fid) => !removedSet.has(fid));
@@ -1952,7 +1988,9 @@
         showError("Too many photos for static Batch QR! Use 'Map QR' mode for 25+ photos.");
       }
 
-      card.scrollIntoView({ behavior: "smooth" });
+      if (window.innerWidth < 820) {
+        card.scrollIntoView({ behavior: "smooth" });
+      }
     }
 
     function buildQrPassCanvas() {
@@ -2140,7 +2178,7 @@
       );
     }
 
-    // ================= GUEST VIEW (LIVE SYNC ON EVERY REFRESH) =================
+    // ================= GUEST VIEW (FIRESTORE SOURCE OF TRUTH) =================
     async function refreshGuestGallery() {
       document.getElementById("guestSub").textContent = "Refreshing live photos...";
       await initGuestGallery();
@@ -2188,27 +2226,23 @@
             throw new Error("Gallery deleted by photographer");
           }
 
-          let tagIds = [];
-          try {
-            const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json?t=${Date.now()}`;
-            const res = await fetch(tagUrl, { cache: "no-store" });
-            if (res.ok) {
-              const listData = await res.json();
-              tagIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
-            }
-          } catch (e) {}
-
-          const removedSet = new Set(cloudDoc?.removedIds || []);
-          let mergedIds = [];
-
+          let finalIds = [];
           if (cloudDoc && Array.isArray(cloudDoc.fileIds)) {
-            // Firestore is the source of truth for exact additions & removals
-            mergedIds = Array.from(new Set([...cloudDoc.fileIds, ...tagIds])).filter((fid) => !removedSet.has(fid));
+            const removedSet = new Set(cloudDoc.removedIds || []);
+            finalIds = Array.from(new Set(cloudDoc.fileIds)).filter((fid) => !removedSet.has(fid));
           } else {
-            mergedIds = tagIds.filter((fid) => !removedSet.has(fid));
+            // Fallback only if no Firestore doc exists yet
+            try {
+              const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json?t=${Date.now()}`;
+              const res = await fetch(tagUrl, { cache: "no-store" });
+              if (res.ok) {
+                const listData = await res.json();
+                finalIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
+              }
+            } catch (e) {}
           }
 
-          if (!mergedIds.length) throw new Error("No photos found in tag or cloud");
+          if (!finalIds.length) throw new Error("No photos found in this Map QR");
 
           const livePin = cloudDoc && typeof cloudDoc.pin === "string" ? cloudDoc.pin : (meta.p || "");
           const livePinHash = cloudDoc && cloudDoc.pin !== undefined
@@ -2219,7 +2253,7 @@
           guestPayload = {
             cloud: meta.c,
             title: (cloudDoc && cloudDoc.title) || meta.t || meta.k,
-            fileIds: mergedIds,
+            fileIds: finalIds,
             pin: livePin,
             pinHash: livePinHash,
             pinLength: livePinLen,
@@ -2246,9 +2280,9 @@
         document.getElementById("guestGrid").innerHTML = "";
         const isDeleted = String(err.message || "").includes("deleted");
         document.getElementById("guestHeading").textContent = isDeleted ? "Gallery Deleted" : "Photos Not Found";
-        document.getElementById("guestSub").innerHTML = isDeleted
+        document.getElementById("guestSub").textContent = isDeleted
           ? "This QR gallery has been removed by the studio."
-          : `Map list blocked or empty (${err.message || "Access Denied"}).<br/>Cloudinary Dashboard &rarr; Settings &rarr; Security &rarr; Restricted image types me <b>Resource list</b> uncheck karke Save karein.`;
+          : (err.message || "No photos available for this QR.");
       }
     }
 
