@@ -35,20 +35,21 @@
   <style>
     :root {
       --bg: #f2f2f7;
-      --glass: rgba(255, 255, 255, 0.94);
+      --glass: rgba(255, 255, 255, 0.95);
       --card: #ffffff;
       --text: #1c1c1e;
       --muted: #6e6e73;
-      --accent: #0071e3;
-      --accent-soft: rgba(0, 113, 227, 0.11);
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.1);
       --green: #248a3d;
-      --green-soft: rgba(52, 199, 89, 0.14);
+      --green-soft: rgba(52, 199, 89, 0.13);
       --amber: #b25000;
       --amber-soft: rgba(255, 149, 0, 0.14);
       --danger: #ff3b30;
-      --danger-soft: rgba(255, 59, 48, 0.12);
-      --border: rgba(0, 0, 0, 0.08);
-      --radius: 20px;
+      --danger-soft: rgba(255, 59, 48, 0.11);
+      --border: rgba(0, 0, 0, 0.07);
+      --radius: 22px;
+      --ios-ease: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     * {
@@ -106,8 +107,8 @@
     .cloud-pill {
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 99px;
+      padding: 6px 11px;
+      border-radius: 999px;
       background: var(--green-soft);
       color: var(--green);
       flex-shrink: 0;
@@ -122,7 +123,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.04);
     }
 
     .segment {
@@ -130,10 +131,10 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       background: #e5e5ea;
-      padding: 4px;
-      border-radius: 13px;
+      padding: 3px;
+      border-radius: 14px;
       margin-bottom: 12px;
-      gap: 4px;
+      gap: 3px;
     }
 
     .segment button {
@@ -141,7 +142,7 @@
       border: none;
       background: transparent;
       padding: 8px 6px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--muted);
@@ -149,6 +150,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: all 0.22s var(--ios-ease);
     }
 
     .segment button.active {
@@ -164,8 +166,8 @@
       gap: 8px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 7px 10px;
+      border-radius: 14px;
+      padding: 8px 11px;
       margin-bottom: 10px;
       font-size: 0.75rem;
     }
@@ -178,19 +180,20 @@
       display: flex;
       background: #e5e5ea;
       padding: 2px;
-      border-radius: 8px;
+      border-radius: 9px;
       gap: 2px;
     }
 
     .q-pill {
       border: none;
       background: transparent;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 4px 9px;
+      border-radius: 7px;
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
+      transition: all 0.2s var(--ios-ease);
     }
 
     .q-pill.active {
@@ -211,7 +214,7 @@
       align-items: center;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding-right: 4px;
       min-width: 0;
     }
@@ -225,7 +228,7 @@
       min-width: 0;
       border: none;
       background: transparent;
-      padding: 11px 8px 11px 11px;
+      padding: 11px 8px 11px 12px;
       font-size: 0.86rem;
       font-weight: 600;
       color: var(--text);
@@ -239,18 +242,18 @@
       border: none;
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 6px 8px;
-      border-radius: 8px;
+      padding: 6px 9px;
+      border-radius: 999px;
       cursor: pointer;
     }
 
     .input {
       width: 100%;
       min-width: 0;
-      padding: 11px 12px;
-      border-radius: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
@@ -274,9 +277,9 @@
 
     .gen-key-btn {
       flex-shrink: 0;
-      padding: 0 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      padding: 0 13px;
+      border-radius: 999px;
+      border: none;
       background: var(--accent-soft);
       color: var(--accent);
       font-size: 0.78rem;
@@ -289,10 +292,10 @@
       color: var(--muted);
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 11px;
+      border-radius: 14px;
+      padding: 9px 12px;
       margin-bottom: 12px;
-      line-height: 1.38;
+      line-height: 1.4;
     }
 
     .btn-grid-3 {
@@ -309,6 +312,7 @@
       gap: 8px;
     }
 
+    /* iOS Minimalist Pill / Squircle Buttons */
     .btn {
       width: 100%;
       min-width: 0;
@@ -316,29 +320,31 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 11px 8px;
-      border-radius: 13px;
-      font-size: 0.8rem;
+      padding: 11px 10px;
+      border-radius: 999px;
+      font-size: 0.79rem;
       font-weight: 600;
-      border: none;
+      letter-spacing: -0.01em;
+      border: 1px solid transparent;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.2s var(--ios-ease), background-color 0.2s var(--ios-ease), opacity 0.2s ease;
     }
 
     .btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .btn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       pointer-events: none;
     }
 
     .btn-primary {
       background: var(--accent);
       color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.22);
     }
 
     .btn-secondary {
@@ -349,13 +355,13 @@
     .btn-cam {
       background: var(--green-soft);
       color: var(--green);
-      border: 1px solid rgba(52, 199, 89, 0.28);
+      border-color: rgba(52, 199, 89, 0.22);
     }
 
     .btn-danger-soft {
       background: var(--danger-soft);
       color: var(--danger);
-      border: 1px solid rgba(255, 59, 48, 0.22);
+      border-color: rgba(255, 59, 48, 0.2);
     }
 
     .file-hidden {
@@ -369,8 +375,8 @@
     .queue-box {
       display: none;
       margin-top: 12px;
-      padding: 11px;
-      border-radius: 14px;
+      padding: 12px;
+      border-radius: 16px;
       background: var(--card);
       border: 1px solid var(--border);
     }
@@ -397,7 +403,7 @@
       width: 54px;
       height: 54px;
       flex-shrink: 0;
-      border-radius: 9px;
+      border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #f2f2f7;
@@ -417,7 +423,7 @@
       height: 18px;
       border-radius: 50%;
       border: none;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(28, 28, 30, 0.82);
       color: #fff;
       font-size: 12px;
       line-height: 1;
@@ -432,17 +438,17 @@
 
     .progress-track {
       width: 100%;
-      height: 8px;
+      height: 7px;
       background: #e5e5ea;
-      border-radius: 99px;
+      border-radius: 999px;
       overflow: hidden;
     }
 
     .progress-fill {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #0071e3, #34aadc);
-      border-radius: 99px;
+      background: var(--accent);
+      border-radius: 999px;
       transition: width 0.15s linear;
     }
 
@@ -459,8 +465,8 @@
     .retry-banner {
       display: none;
       margin-top: 10px;
-      padding: 9px 11px;
-      border-radius: 11px;
+      padding: 9px 12px;
+      border-radius: 14px;
       background: var(--amber-soft);
       color: var(--amber);
       font-size: 0.78rem;
@@ -473,8 +479,8 @@
       display: none;
       width: 100%;
       margin-top: 10px;
-      padding: 9px 11px;
-      border-radius: 11px;
+      padding: 9px 12px;
+      border-radius: 14px;
       background: var(--danger-soft);
       color: var(--danger);
       font-size: 0.8rem;
@@ -500,7 +506,7 @@
       width: 100%;
       max-height: 210px;
       object-fit: cover;
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       display: block;
     }
@@ -509,12 +515,12 @@
       position: absolute;
       bottom: 8px;
       right: 8px;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(28, 28, 30, 0.82);
       color: #fff;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -529,21 +535,23 @@
     .thumb-strip img {
       width: 50px;
       height: 50px;
-      border-radius: 9px;
+      border-radius: 11px;
       object-fit: cover;
       border: 2px solid transparent;
       flex-shrink: 0;
       cursor: pointer;
+      transition: transform 0.2s var(--ios-ease), border-color 0.2s var(--ios-ease);
     }
 
     .thumb-strip img.selected-thumb {
       border-color: var(--accent);
+      transform: scale(1.04);
     }
 
     .qr-box {
       background: #ffffff;
       padding: 14px;
-      border-radius: 16px;
+      border-radius: 18px;
       border: 1px solid var(--border);
       display: inline-flex;
       justify-content: center;
@@ -564,8 +572,8 @@
       gap: 8px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 11px;
+      border-radius: 14px;
+      padding: 9px 12px;
       font-size: 0.78rem;
     }
 
@@ -610,7 +618,7 @@
       gap: 8px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 15px;
       padding: 9px;
     }
 
@@ -626,7 +634,7 @@
     .saved-thumb {
       width: 42px;
       height: 42px;
-      border-radius: 9px;
+      border-radius: 10px;
       object-fit: cover;
       flex-shrink: 0;
     }
@@ -658,11 +666,16 @@
 
     .small-btn {
       border: none;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.74rem;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.18s var(--ios-ease);
+    }
+
+    .small-btn:active {
+      transform: scale(0.95);
     }
 
     .btn-qr {
@@ -683,7 +696,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.85);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -701,7 +714,7 @@
       width: 100%;
       max-width: 380px;
       background: var(--card);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 18px;
       color: var(--text);
       display: flex;
@@ -719,25 +732,33 @@
       line-height: 1.45;
       background: var(--bg);
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 14px;
     }
 
     .modal-img {
       max-width: 100%;
       max-height: 75vh;
-      border-radius: 14px;
+      border-radius: 16px;
       object-fit: contain;
     }
 
     .modal-close {
       border: none;
-      border-radius: 99px;
-      padding: 10px 20px;
+      border-radius: 999px;
+      padding: 10px 22px;
       background: #ffffff;
       color: #1c1c1e;
       font-weight: 700;
       font-size: 0.85rem;
       cursor: pointer;
+    }
+
+    .guest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .guest-bar {
@@ -756,7 +777,7 @@
     .guest-tile {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 15px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -771,12 +792,12 @@
 
     .guest-dl {
       border: none;
-      background: var(--accent);
-      color: #ffffff;
+      background: var(--accent-soft);
+      color: var(--accent);
       text-align: center;
       padding: 9px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -789,7 +810,7 @@
       padding: 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
     }
 
     .pin-digits-row {
@@ -801,7 +822,7 @@
     .pin-digit-cell {
       width: 48px;
       height: 54px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1.5px solid var(--border);
       background: var(--bg);
       text-align: center;
@@ -918,8 +939,8 @@
       <div class="thumb-strip" id="thumbStrip"></div>
 
       <div class="btn-grid" id="photoRemoveRow" style="display: none;">
-        <button type="button" class="btn btn-danger-soft" onclick="removeSelectedPhotoFromRecord()">Remove Selected Photo</button>
-        <button type="button" class="btn btn-cam" onclick="addMoreToActiveMap()">+ Add Photos Here</button>
+        <button type="button" class="btn btn-danger-soft" onclick="removeSelectedPhotoFromRecord()">Remove Photo</button>
+        <button type="button" class="btn btn-cam" onclick="addMoreToActiveMap()">+ Add Photos</button>
       </div>
 
       <div class="qr-box">
@@ -939,7 +960,7 @@
       </div>
       <div class="btn-grid">
         <button type="button" class="btn btn-secondary" onclick="copyLink()">Copy Link</button>
-        <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Guest Link</a>
+        <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Link</a>
       </div>
     </section>
 
@@ -955,7 +976,10 @@
   <!-- GUEST VIEW -->
   <main class="app" id="guestView" style="display: none;">
     <section class="card" style="text-align: center;">
-      <p id="guestStudioTag" style="font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 4px;"></p>
+      <div class="guest-top">
+        <p id="guestStudioTag" style="font-size: 0.72rem; font-weight: 700; color: var(--accent);"></p>
+        <button type="button" class="small-btn btn-qr" onclick="refreshGuestGallery()">Refresh</button>
+      </div>
       <h2 id="guestHeading" style="font-size: 1.2rem;">Loading Photos...</h2>
       <p id="guestSub" style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
         Please wait while fetching photos
@@ -1045,6 +1069,7 @@
     let activeShareUrl = "";
     let activePreviewUrl = "";
     let guestPayload = null;
+    let guestUnlocked = false;
 
     const studioBrand = "SnapQR Studio";
     let savedRecords = JSON.parse(localStorage.getItem("snapqr_records_v6") || "[]");
@@ -1100,12 +1125,14 @@
       const idxToRemove = Math.max(0, Math.min(activeThumbIndex, activeRecord.fileIds.length - 1));
       if (!confirm(`Photo #${idxToRemove + 1} is gallery se hata dein?`)) return;
 
-      activeRecord.fileIds.splice(idxToRemove, 1);
-      if (Array.isArray(activeRecord.thumbs) && activeRecord.thumbs.length > idxToRemove) {
-        activeRecord.thumbs.splice(idxToRemove, 1);
-      }
+      const removedId = activeRecord.fileIds.splice(idxToRemove, 1)[0];
+      const removedSet = new Set([...(activeRecord.removedIds || []), removedId]);
+      activeRecord.removedIds = Array.from(removedSet);
 
       activeRecord.count = activeRecord.fileIds.length;
+      activeRecord.thumbs = activeRecord.fileIds.map(
+        (fid) => `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/w_420,q_auto:eco,f_auto/${fid}`
+      );
       const lastId = activeRecord.fileIds[activeRecord.fileIds.length - 1];
       activeRecord.previewUrl = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${lastId}`;
       activeRecord.shareUrl = buildRecordShareUrl(activeRecord);
@@ -1123,6 +1150,8 @@
       await syncGalleryToFirebase(getFirestoreDocIdForRecord(activeRecord), {
         status: "active",
         fileIds: activeRecord.fileIds,
+        removedIds: activeRecord.removedIds,
+        rev: Date.now(),
         record: activeRecord
       });
     }
@@ -1226,7 +1255,6 @@
       });
     }
 
-    // ================= SMART PIN HELPERS =================
     function generateRandomPin() {
       document.getElementById("pinInput").value = String(Math.floor(1000 + Math.random() * 9000));
     }
@@ -1325,6 +1353,7 @@
         pin: cleanPin,
         pinHash: cleanPin ? computePinDigest(cleanPin) : "",
         pinLength: cleanPin ? 4 : 0,
+        rev: Date.now(),
         record: activeRecord
       });
     }
@@ -1371,7 +1400,6 @@
       if (cells[0]) setTimeout(() => cells[0].focus(), 120);
     }
 
-    // ================= FIREBASE SYNC & AUTO-DELETE =================
     async function syncGalleryToFirebase(docId, payload) {
       if (typeof db === "undefined") return;
       try {
@@ -1390,6 +1418,7 @@
         await db.collection(FIRESTORE_COLLECTION).doc(docId).set({
           status: "deleted",
           fileIds: [],
+          rev: Date.now(),
           deletedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true }).catch(() => {});
         await db.collection(FIRESTORE_COLLECTION).doc(docId).delete();
@@ -1401,7 +1430,7 @@
     async function fetchGalleryFromFirebase(docId) {
       if (typeof db === "undefined" || !docId) return null;
       try {
-        const snap = await db.collection(FIRESTORE_COLLECTION).doc(docId).get();
+        const snap = await db.collection(FIRESTORE_COLLECTION).doc(docId).get({ source: "server" }).catch(() => db.collection(FIRESTORE_COLLECTION).doc(docId).get());
         return snap.exists ? snap.data() : null;
       } catch (e) {
         return null;
@@ -1734,7 +1763,6 @@
       statusEl.textContent = `Uploaded ${okItems.length}/${totalFiles}${savedMBText}`;
 
       const newFileIds = okItems.map((item) => `${item.public_id}.${item.format}`);
-      const newThumbs = okItems.map((item) => item.secure_url.replace("/upload/", "/upload/w_420,q_auto:eco,f_auto/"));
       const customName = document.getElementById("eventNameInput").value.trim();
       const ownerUid = (typeof auth !== "undefined" && auth.currentUser) ? auth.currentUser.uid : null;
 
@@ -1747,7 +1775,14 @@
           ? existingCloudDoc.fileIds
           : (existingLocal?.fileIds || []);
 
-        const mergedIds = Array.from(new Set([...baseIds, ...newFileIds]));
+        const removedSet = new Set([
+          ...(existingCloudDoc?.removedIds || []),
+          ...(existingLocal?.removedIds || [])
+        ]);
+        // Re-adding a file explicitly clears it from removedSet
+        newFileIds.forEach((fid) => removedSet.delete(fid));
+
+        const mergedIds = Array.from(new Set([...baseIds, ...newFileIds])).filter((fid) => !removedSet.has(fid));
         const mergedThumbs = mergedIds.map(
           (fid) => `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/w_420,q_auto:eco,f_auto/${fid}`
         );
@@ -1770,8 +1805,11 @@
           title: effectiveTitle !== mapKey ? `${effectiveTitle} (${mapKey})` : `Map QR: ${mapKey}`,
           count: mergedIds.length,
           fileIds: mergedIds,
+          removedIds: Array.from(removedSet),
           thumbs: mergedThumbs,
-          previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${mergedIds[mergedIds.length - 1]}`,
+          previewUrl: mergedIds.length
+            ? `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${mergedIds[mergedIds.length - 1]}`
+            : "",
           shareUrl: "",
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
@@ -1793,6 +1831,8 @@
           pinHash: effectivePin ? computePinDigest(effectivePin) : "",
           pinLength: effectivePin ? 4 : 0,
           fileIds: mergedIds,
+          removedIds: Array.from(removedSet),
+          rev: Date.now(),
           ownerUid,
           record: mapRecord
         });
@@ -1801,6 +1841,9 @@
 
       const isBatch = okItems.length > 1 || currentMode === "album" || Boolean(rawPinInput);
       const title = customName || (isBatch ? `Batch (${okItems.length} Photos)` : (rawFiles[0].name || "High HD Photo"));
+      const thumbs = newFileIds.map(
+        (fid) => `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/w_420,q_auto:eco,f_auto/${fid}`
+      );
 
       const record = {
         id: Date.now() + Math.floor(Math.random() * 1000),
@@ -1809,7 +1852,8 @@
         title,
         count: okItems.length,
         fileIds: newFileIds,
-        thumbs: newThumbs,
+        removedIds: [],
+        thumbs,
         previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${newFileIds[0]}`,
         shareUrl: "",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
@@ -1822,7 +1866,7 @@
       renderQRResult(record);
 
       if (isBatch) {
-        syncGalleryToFirebase(`batch_${record.id}`, {
+        await syncGalleryToFirebase(`batch_${record.id}`, {
           status: "active",
           cloud: CLOUD_NAME,
           title,
@@ -1831,6 +1875,8 @@
           pinHash: rawPinInput ? computePinDigest(rawPinInput) : "",
           pinLength: rawPinInput ? 4 : 0,
           fileIds: newFileIds,
+          removedIds: [],
+          rev: Date.now(),
           ownerUid,
           record
         });
@@ -1861,7 +1907,7 @@
 
       const card = document.getElementById("resultCard");
       card.style.display = "flex";
-      document.getElementById("resultPreview").src = record.thumbs[0] || record.previewUrl;
+      document.getElementById("resultPreview").src = (record.thumbs && record.thumbs[0]) || record.previewUrl;
       document.getElementById("resultBadge").textContent = record.pin ? `PIN: ${record.pin}` : `${record.count} Photo(s)`;
       document.getElementById("activePinStatusText").textContent = record.pin
         ? `PIN Lock Active: ${record.pin}`
@@ -1942,7 +1988,7 @@
       ctx.strokeRect(145, 255, 430, 430);
       ctx.drawImage(qrCanvas, 170, 280, 380, 380);
 
-      ctx.fillStyle = "#0071e3";
+      ctx.fillStyle = "#007aff";
       ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillText("Scan QR with Phone Camera", 360, 750);
 
@@ -2037,7 +2083,7 @@
           (rec) => `
           <div class="saved-item">
             <div class="saved-left" onclick="openPreview('${rec.previewUrl}')">
-              <img src="${rec.thumbs[0]}" class="saved-thumb" alt="Photo" />
+              <img src="${(rec.thumbs && rec.thumbs[0]) || rec.previewUrl}" class="saved-thumb" alt="Photo" />
               <div class="saved-info">
                 <div class="saved-title">${rec.title}</div>
                 <div class="saved-sub">${rec.count} Photo(s)${rec.pin ? " • PIN " + rec.pin : ""} • ${rec.time}</div>
@@ -2094,7 +2140,12 @@
       );
     }
 
-    // ================= GUEST VIEW =================
+    // ================= GUEST VIEW (LIVE SYNC ON EVERY REFRESH) =================
+    async function refreshGuestGallery() {
+      document.getElementById("guestSub").textContent = "Refreshing live photos...";
+      await initGuestGallery();
+    }
+
     async function initGuestGallery() {
       document.getElementById("studioView").style.display = "none";
       document.getElementById("guestView").style.display = "flex";
@@ -2109,6 +2160,10 @@
             throw new Error("Gallery deleted by photographer");
           }
 
+          const removedSet = new Set(cloudDoc?.removedIds || []);
+          const rawIds = (cloudDoc && Array.isArray(cloudDoc.fileIds)) ? cloudDoc.fileIds : (parsed.f || []);
+          const finalIds = rawIds.filter((fid) => !removedSet.has(fid));
+
           const livePin = cloudDoc && typeof cloudDoc.pin === "string" ? cloudDoc.pin : (parsed.p || "");
           const livePinHash = cloudDoc && cloudDoc.pin !== undefined
             ? (cloudDoc.pin ? computePinDigest(cloudDoc.pin) : "")
@@ -2117,7 +2172,7 @@
           guestPayload = {
             cloud: parsed.c,
             title: (cloudDoc && cloudDoc.title) || parsed.t || "Event Photos",
-            fileIds: (cloudDoc && Array.isArray(cloudDoc.fileIds) && cloudDoc.fileIds.length) ? cloudDoc.fileIds : (parsed.f || []),
+            fileIds: finalIds,
             pin: livePin,
             pinHash: livePinHash,
             pinLength: livePin ? livePin.length : (parsed.pl || 4),
@@ -2133,21 +2188,27 @@
             throw new Error("Gallery deleted by photographer");
           }
 
-          let fileIds = [];
+          let tagIds = [];
+          try {
+            const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json?t=${Date.now()}`;
+            const res = await fetch(tagUrl, { cache: "no-store" });
+            if (res.ok) {
+              const listData = await res.json();
+              tagIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
+            }
+          } catch (e) {}
+
+          const removedSet = new Set(cloudDoc?.removedIds || []);
+          let mergedIds = [];
+
           if (cloudDoc && Array.isArray(cloudDoc.fileIds)) {
-            fileIds = [...cloudDoc.fileIds];
+            // Firestore is the source of truth for exact additions & removals
+            mergedIds = Array.from(new Set([...cloudDoc.fileIds, ...tagIds])).filter((fid) => !removedSet.has(fid));
           } else {
-            try {
-              const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json`;
-              const res = await fetch(tagUrl);
-              if (res.ok) {
-                const listData = await res.json();
-                fileIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
-              }
-            } catch (e) {}
+            mergedIds = tagIds.filter((fid) => !removedSet.has(fid));
           }
 
-          if (!fileIds.length) throw new Error("No photos found in tag or cloud");
+          if (!mergedIds.length) throw new Error("No photos found in tag or cloud");
 
           const livePin = cloudDoc && typeof cloudDoc.pin === "string" ? cloudDoc.pin : (meta.p || "");
           const livePinHash = cloudDoc && cloudDoc.pin !== undefined
@@ -2158,7 +2219,7 @@
           guestPayload = {
             cloud: meta.c,
             title: (cloudDoc && cloudDoc.title) || meta.t || meta.k,
-            fileIds,
+            fileIds: mergedIds,
             pin: livePin,
             pinHash: livePinHash,
             pinLength: livePinLen,
@@ -2172,14 +2233,17 @@
         document.getElementById("guestHeading").textContent = guestPayload.title;
 
         const isProtected = Boolean(guestPayload.pinHash || guestPayload.pin);
-        if (isProtected) {
+        if (isProtected && !guestUnlocked) {
           document.getElementById("guestSub").textContent = "This gallery is PIN protected";
           document.getElementById("pinGateBox").style.display = "flex";
           configureGuestPinCells(guestPayload.pinLength || 4);
         } else {
+          document.getElementById("pinGateBox").style.display = "none";
           renderGuestTiles();
         }
       } catch (err) {
+        document.getElementById("guestActionBar").style.display = "none";
+        document.getElementById("guestGrid").innerHTML = "";
         const isDeleted = String(err.message || "").includes("deleted");
         document.getElementById("guestHeading").textContent = isDeleted ? "Gallery Deleted" : "Photos Not Found";
         document.getElementById("guestSub").innerHTML = isDeleted
@@ -2196,6 +2260,7 @@
       const validByLegacyPlain = guestPayload.pin && entered === String(guestPayload.pin).trim();
 
       if (validByHash || validByLegacyPlain) {
+        guestUnlocked = true;
         errEl.style.display = "none";
         document.getElementById("pinGateBox").style.display = "none";
         renderGuestTiles();
@@ -2212,6 +2277,8 @@
       document.getElementById("guestSub").textContent = `${fileIds.length} HD photo(s) ready`;
       if (fileIds.length > 1) {
         document.getElementById("guestActionBar").style.display = "flex";
+      } else {
+        document.getElementById("guestActionBar").style.display = "none";
       }
 
       document.getElementById("guestGrid").innerHTML = fileIds
