@@ -77,23 +77,6 @@
       margin-top: 2px;
     }
 
-    .top-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .host-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--accent);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 7px 10px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
     .card {
       width: 100%;
       min-width: 0;
@@ -192,17 +175,6 @@
       padding: 8px 11px;
       margin-bottom: 12px;
       line-height: 1.38;
-    }
-
-    .warn-pill {
-      display: none;
-      font-size: 0.75rem;
-      color: var(--amber);
-      background: var(--amber-soft);
-      border-radius: 11px;
-      padding: 8px 11px;
-      margin-bottom: 12px;
-      line-height: 1.35;
     }
 
     .btn-grid-3 {
@@ -677,10 +649,6 @@
         <h1 id="studioHeaderTitle">SnapQR Studio</h1>
         <p>Original HD Photo & Dynamic QR</p>
       </div>
-      <div class="top-actions">
-        <button type="button" class="host-btn" onclick="setStudioBranding()">Studio</button>
-        <button type="button" class="host-btn" onclick="setPublicUrl()">Live URL</button>
-      </div>
     </header>
 
     <section class="card">
@@ -698,10 +666,6 @@
       <div class="map-row" id="mapKeyRow" style="display: none;">
         <input type="text" id="mapKeyInput" class="input" placeholder="QR Map ID (e.g. STAGE-01)" />
         <button type="button" class="gen-key-btn" onclick="generateMapId()">New ID</button>
-      </div>
-
-      <div class="warn-pill" id="localWarn">
-        Running locally. Set your GitHub Pages link in <b>Live URL</b> so Batch/Map QRs open on guest phones.
       </div>
 
       <div class="info-pill" id="modeHint">
@@ -810,7 +774,7 @@
       <h3>Connect Sony / External Camera</h3>
       <div class="guide-step">
         <b>1. USB OTG Cable / SD Card Reader (Fastest):</b><br/>
-        Sony camera ko USB cable (Mass Storage / MTP) ya SD Card Reader se phone me lagayein. Niche <b>Browse Camera / OTG</b> dabakar <b>DCIM &rarr; 100MSDCF</b> folder se multiple JPEG photos select karein.
+        Sony camera ko USB cable (Mass Storage / MTP mode) ya SD Card Reader se phone me lagayein. Niche <b>Browse Camera / OTG</b> dabakar <b>DCIM &rarr; 100MSDCF</b> folder se multiple JPEG photos select karein.
       </div>
       <div class="guide-step">
         <b>2. Sony Wi-Fi (Creators' App / Imaging Edge):</b><br/>
@@ -843,8 +807,7 @@
     let activePreviewUrl = "";
     let guestPayload = null;
 
-    let studioBrand = localStorage.getItem("snapqr_studio_name") || "SnapQR Studio";
-    let publicBaseUrl = localStorage.getItem("snapqr_public_url") || "";
+    const studioBrand = "SnapQR Studio";
     let savedRecords = JSON.parse(localStorage.getItem("snapqr_records_v6") || "[]");
 
     const cameraPicker = document.getElementById("cameraPicker");
@@ -857,41 +820,11 @@
       if (hash.startsWith("#b=") || hash.startsWith("#m=")) {
         initGuestGallery();
       } else {
-        checkHostWarning();
         renderSaved();
       }
     });
 
-    function checkHostWarning() {
-      const isLocal = window.location.hostname === "localhost" || window.location.protocol === "file:";
-      document.getElementById("localWarn").style.display = isLocal && !publicBaseUrl ? "block" : "none";
-    }
-
-    function setStudioBranding() {
-      const entered = prompt("Enter your Photography Studio / Brand Name:", studioBrand);
-      if (entered && entered.trim()) {
-        studioBrand = entered.trim();
-        localStorage.setItem("snapqr_studio_name", studioBrand);
-        document.getElementById("studioHeaderTitle").textContent = studioBrand;
-      }
-    }
-
-    function setPublicUrl() {
-      const current = publicBaseUrl || (window.location.hostname !== "localhost" ? window.location.href.split("#")[0] : "");
-      const entered = prompt(
-        "Enter your live hosted URL (e.g. https://yourname.github.io/snapqr/index.html) so Batch & Map QRs work on all phones:",
-        current
-      );
-      if (entered !== null) {
-        publicBaseUrl = entered.trim().split("#")[0];
-        localStorage.setItem("snapqr_public_url", publicBaseUrl);
-        checkHostWarning();
-        alert(publicBaseUrl ? "Live URL saved!" : "Live URL cleared.");
-      }
-    }
-
     function getEffectiveBaseUrl() {
-      if (publicBaseUrl) return publicBaseUrl;
       return window.location.href.split("#")[0];
     }
 
@@ -1305,7 +1238,6 @@
       card.scrollIntoView({ behavior: "smooth" });
     }
 
-    // Generate Branded Printable / Shareable QR Card Canvas
     function buildQrPassCanvas() {
       const qrCanvas = document.querySelector("#qrCodeBox canvas");
       if (!qrCanvas || !activeRecord) return null;
@@ -1315,11 +1247,9 @@
       canvas.height = 940;
       const ctx = canvas.getContext("2d");
 
-      // Background
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, 720, 940);
 
-      // Top Header Banner
       ctx.fillStyle = "#1c1c1e";
       ctx.fillRect(0, 0, 720, 140);
 
@@ -1332,18 +1262,15 @@
       ctx.font = "22px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillText("INSTANT ORIGINAL PHOTO ACCESS", 360, 108);
 
-      // Event Title
       ctx.fillStyle = "#1c1c1e";
       ctx.font = "bold 34px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillText(activeRecord.title.slice(0, 28), 360, 215);
 
-      // QR Frame
       ctx.strokeStyle = "#e5e5ea";
       ctx.lineWidth = 4;
       ctx.strokeRect(145, 255, 430, 430);
       ctx.drawImage(qrCanvas, 170, 280, 380, 380);
 
-      // Instructions & PIN
       ctx.fillStyle = "#0071e3";
       ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillText("Scan QR with Phone Camera", 360, 750);
@@ -1486,7 +1413,7 @@
 
           const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json`;
           const res = await fetch(tagUrl);
-          if (!res.ok) throw new Error("Resource list disabled or empty");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const listData = await res.json();
           const fileIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
           guestPayload = { cloud: meta.c, title: meta.t || meta.k, fileIds, pin: meta.p || "", studio: meta.s || "" };
@@ -1505,8 +1432,9 @@
         }
       } catch (err) {
         document.getElementById("guestHeading").textContent = "Photos Not Found";
-        document.getElementById("guestSub").textContent =
-          "If using Map QR, enable 'Resource list' in Cloudinary Settings > Security.";
+        document.getElementById("guestSub").innerHTML =
+          `Map list blocked (${err.message || "Access Denied"}).<br/>` +
+          `Cloudinary Dashboard &rarr; Settings &rarr; Security &rarr; Restricted image types me <b>Resource list</b> uncheck karke Save karein.`;
       }
     }
 
