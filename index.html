@@ -660,6 +660,11 @@
       color: var(--accent);
     }
 
+    .btn-add {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
     .btn-del {
       background: var(--danger-soft);
       color: var(--danger);
@@ -817,16 +822,17 @@
     <header class="topbar">
       <div class="brand">
         <h1 id="studioHeaderTitle">SnapQR Studio</h1>
-        <p>Smart HD Photo & Dynamic QR</p>
+        <p>Print Once • Update Photos Anytime</p>
       </div>
-      <span class="cloud-pill" id="cloudStatusPill">Credit Saver ON</span>
+      <span class="cloud-pill" id="cloudStatusPill">Live Map Ready</span>
+    </section>
     </header>
 
     <section class="card">
       <div class="segment">
-        <button type="button" id="singleTab" class="active" onclick="setMode('single')">Single QR</button>
+        <button type="button" id="singleTab" onclick="setMode('single')">Single QR</button>
         <button type="button" id="albumTab" onclick="setMode('album')">Batch QR</button>
-        <button type="button" id="mapTab" onclick="setMode('map')">Map QR</button>
+        <button type="button" id="mapTab" class="active" onclick="setMode('map')">Map QR</button>
       </div>
 
       <div class="quality-bar">
@@ -838,20 +844,20 @@
       </div>
 
       <div class="row-2">
-        <input type="text" id="eventNameInput" class="input" placeholder="Guest / Table Name" />
+        <input type="text" id="eventNameInput" class="input" placeholder="Guest / Event Name" />
         <div class="pin-input-wrap">
           <input type="text" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-Digit PIN" autocomplete="off" />
           <button type="button" class="pin-auto-btn" onclick="generateRandomPin()" title="Auto 4-digit PIN">Auto</button>
         </div>
       </div>
 
-      <div class="map-row" id="mapKeyRow" style="display: none;">
-        <input type="text" id="mapKeyInput" class="input" placeholder="QR Map ID (e.g. STAGE-01)" />
+      <div class="map-row" id="mapKeyRow">
+        <input type="text" id="mapKeyInput" class="input" placeholder="QR Map ID (e.g. WED-HALL-01)" />
         <button type="button" class="gen-key-btn" onclick="generateMapId()">New ID</button>
       </div>
 
       <div class="info-pill" id="modeHint">
-        Single photo QR. Set optional 4-digit PIN to lock guest gallery access.
+        <b>Map QR:</b> Ek baar QR print karke chipka do—baad me usi Map ID par naye photos add karoge toh QR bilkul nahi badlega aur photos live update hongi.
       </div>
 
       <div class="btn-grid-3">
@@ -872,7 +878,7 @@
         <div class="queue-strip" id="queueStrip"></div>
         <div class="btn-grid">
           <button type="button" class="btn btn-secondary" onclick="pickGallery()">+ Add More</button>
-          <button type="button" class="btn btn-primary" onclick="startQueuedUpload()">Upload & Make QR</button>
+          <button type="button" class="btn btn-primary" onclick="startQueuedUpload()">Upload & Update QR</button>
         </div>
       </div>
 
@@ -906,7 +912,7 @@
         <div id="qrCodeBox"></div>
       </div>
 
-      <p class="scan-text" id="qrCaption">Scan QR code to download photo</p>
+      <p class="scan-text" id="qrCaption">Scan QR code to view & download photos</p>
 
       <div class="pin-manage-bar">
         <span id="activePinStatusText">PIN Lock: OFF (Public Access)</span>
@@ -914,13 +920,14 @@
       </div>
 
       <div class="btn-grid">
+        <button type="button" class="btn btn-cam" id="addMoreActiveBtn" onclick="addMoreToActiveMap()">+ Add Photos Here</button>
         <button type="button" class="btn btn-primary" onclick="downloadQrPassCard()">Save QR Pass</button>
-        <button type="button" class="btn btn-cam" onclick="shareQrPassCard()">WhatsApp Share</button>
       </div>
       <div class="btn-grid">
+        <button type="button" class="btn btn-secondary" onclick="shareQrPassCard()">WhatsApp Share</button>
         <button type="button" class="btn btn-secondary" onclick="copyLink()">Copy Link</button>
-        <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Link</a>
       </div>
+      <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Guest Link</a>
     </section>
 
     <section class="card" id="savedCard" style="display: none;">
@@ -1015,7 +1022,7 @@
     const SMART_JPEG_QUALITY = 0.88;
     const SMART_SKIP_UNDER_BYTES = 1.6 * 1024 * 1024;
 
-    let currentMode = "single";
+    let currentMode = "map";
     let qualityMode = "smart";
     let selectedQueue = [];
     let queueBlobUrls = [];
@@ -1042,12 +1049,34 @@
       if (hash.startsWith("#b=") || hash.startsWith("#m=")) {
         initGuestGallery();
       } else {
+        setMode("map");
         renderSaved();
         await syncUserRecordsFromFirebase();
       }
     });
 
-    // Hard 4-digit numeric lock (blocks 5th digit on Android & Desktop keyboards + paste)
+    // Quick helper to select an existing Map QR and immediately add more photos to it
+    function prepareAddMoreToMap(mapKey, existingTitle = "") {
+      setMode("map");
+      document.getElementById("mapKeyInput").value = String(mapKey || "").toUpperCase();
+      if (existingTitle) {
+        document.getElementById("eventNameInput").value = existingTitle;
+      }
+      document.getElementById("mapKeyRow").scrollIntoView({ behavior: "smooth", block: "center" });
+      pickGallery();
+    }
+
+    function addMoreToActiveMap() {
+      if (!activeRecord) return;
+      if (activeRecord.type === "map" && activeRecord.mapKey) {
+        prepareAddMoreToMap(activeRecord.mapKey, activeRecord.rawTitle || "");
+      } else {
+        // Convert or continue on a generated Map ID
+        const key = `MAP-${String(activeRecord.id).slice(-5).toUpperCase()}`;
+        prepareAddMoreToMap(key, activeRecord.title || "");
+      }
+    }
+
     function bindStrict4DigitLock(inputEl) {
       if (!inputEl) return;
 
@@ -1170,6 +1199,10 @@
       return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
     }
 
+    function getFirestoreDocIdForRecord(rec) {
+      return rec.type === "map" ? `map_${rec.mapKey}` : `batch_${rec.id}`;
+    }
+
     function buildRecordShareUrl(rec) {
       const baseOrigin = getEffectiveBaseUrl();
       const cleanPin = String(rec.pin || "").replace(/\D/g, "").slice(0, 4);
@@ -1188,7 +1221,7 @@
         return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/fl_attachment/${rec.fileIds[0]}`;
       }
 
-      const batchObj = { c: CLOUD_NAME, t: rec.title, f: rec.fileIds, s: studioBrand };
+      const batchObj = { c: CLOUD_NAME, d: `batch_${rec.id}`, t: rec.title, f: rec.fileIds, s: studioBrand };
       if (cleanPin) {
         batchObj.ph = computePinDigest(cleanPin);
         batchObj.pl = cleanPin.length;
@@ -1237,8 +1270,8 @@
       }
       renderQRResult(activeRecord);
 
-      const docKey = activeRecord.type === "map" ? `map_${activeRecord.mapKey}` : `batch_${activeRecord.id}`;
-      await syncGalleryToFirebase(docKey, {
+      await syncGalleryToFirebase(getFirestoreDocIdForRecord(activeRecord), {
+        status: "active",
         pin: cleanPin,
         pinHash: cleanPin ? computePinDigest(cleanPin) : "",
         pinLength: cleanPin ? 4 : 0,
@@ -1288,7 +1321,7 @@
       if (cells[0]) setTimeout(() => cells[0].focus(), 120);
     }
 
-    // ================= FIREBASE SYNC =================
+    // ================= FIREBASE SYNC & AUTO-DELETE =================
     async function syncGalleryToFirebase(docId, payload) {
       if (typeof db === "undefined") return;
       try {
@@ -1301,8 +1334,22 @@
       }
     }
 
+    async function deleteGalleryFromFirebase(docId) {
+      if (typeof db === "undefined" || !docId) return;
+      try {
+        await db.collection(FIRESTORE_COLLECTION).doc(docId).set({
+          status: "deleted",
+          fileIds: [],
+          deletedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+        await db.collection(FIRESTORE_COLLECTION).doc(docId).delete();
+      } catch (e) {
+        console.log("Firestore delete error:", e.message || e);
+      }
+    }
+
     async function fetchGalleryFromFirebase(docId) {
-      if (typeof db === "undefined") return null;
+      if (typeof db === "undefined" || !docId) return null;
       try {
         const snap = await db.collection(FIRESTORE_COLLECTION).doc(docId).get();
         return snap.exists ? snap.data() : null;
@@ -1324,7 +1371,7 @@
             const cloudItems = [];
             snap.forEach((doc) => {
               const d = doc.data();
-              if (d.record) cloudItems.push(d.record);
+              if (d.status !== "deleted" && d.record) cloudItems.push(d.record);
             });
             if (cloudItems.length) {
               const mapById = new Map();
@@ -1353,7 +1400,7 @@
 
       if (mode === "single") {
         mapRow.style.display = "none";
-        hint.textContent = "Single photo QR. High HD keeps crisp photo quality while saving Cloudinary credits.";
+        hint.textContent = "Single photo QR. Set optional 4-digit PIN to lock guest gallery access.";
       } else if (mode === "album") {
         mapRow.style.display = "none";
         hint.textContent = "Batch QR: Select multiple photos from Gallery or Sony Camera to make 1 shared QR.";
@@ -1362,7 +1409,7 @@
         if (!document.getElementById("mapKeyInput").value.trim()) {
           generateMapId();
         }
-        hint.textContent = "Dynamic Map QR: Add more photos to the same QR ID anytime—QR & PIN stay synced!";
+        hint.innerHTML = "<b>Map QR:</b> Ek baar QR print karke chipka do—baad me usi Map ID par naye photos add karoge toh QR bilkul nahi badlega aur photos live update hongi.";
       }
     }
 
@@ -1636,21 +1683,37 @@
         : "";
       statusEl.textContent = `Uploaded ${okItems.length}/${totalFiles}${savedMBText}`;
 
-      const fileIds = okItems.map((item) => `${item.public_id}.${item.format}`);
-      const thumbs = okItems.map((item) => item.secure_url.replace("/upload/", "/upload/w_420,q_auto:eco,f_auto/"));
+      const newFileIds = okItems.map((item) => `${item.public_id}.${item.format}`);
+      const newThumbs = okItems.map((item) => item.secure_url.replace("/upload/", "/upload/w_420,q_auto:eco,f_auto/"));
       const customName = document.getElementById("eventNameInput").value.trim();
       const ownerUid = (typeof auth !== "undefined" && auth.currentUser) ? auth.currentUser.uid : null;
 
       if (currentMode === "map") {
+        // Fetch existing cloud record first so older photos are NEVER lost when adding more later
+        const existingCloudDoc = await fetchGalleryFromFirebase(`map_${mapKey}`);
         const existingIdx = savedRecords.findIndex((r) => r.type === "map" && r.mapKey === mapKey);
-        const mergedIds = existingIdx !== -1 ? [...savedRecords[existingIdx].fileIds, ...fileIds] : fileIds;
-        const mergedThumbs = existingIdx !== -1 ? [...savedRecords[existingIdx].thumbs, ...thumbs] : thumbs;
+        const existingLocal = existingIdx !== -1 ? savedRecords[existingIdx] : null;
 
-        const effectivePin = rawPinInput || (existingIdx !== -1 ? (savedRecords[existingIdx].pin || "") : "");
-        const effectiveTitle = customName || (existingIdx !== -1 ? (savedRecords[existingIdx].rawTitle || mapKey) : mapKey);
+        const baseIds = (existingCloudDoc && Array.isArray(existingCloudDoc.fileIds) && existingCloudDoc.fileIds.length)
+          ? existingCloudDoc.fileIds
+          : (existingLocal?.fileIds || []);
+
+        const mergedIds = Array.from(new Set([...baseIds, ...newFileIds]));
+        const mergedThumbs = mergedIds.map(
+          (fid) => `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/w_420,q_auto:eco,f_auto/${fid}`
+        );
+
+        const effectivePin = rawPinInput
+          || (existingCloudDoc && typeof existingCloudDoc.pin === "string" ? existingCloudDoc.pin : "")
+          || (existingLocal?.pin || "");
+
+        const effectiveTitle = customName
+          || (existingCloudDoc && existingCloudDoc.title)
+          || existingLocal?.rawTitle
+          || mapKey;
 
         const mapRecord = {
-          id: existingIdx !== -1 ? savedRecords[existingIdx].id : Date.now(),
+          id: existingLocal?.id || existingCloudDoc?.record?.id || Date.now(),
           type: "map",
           mapKey,
           pin: effectivePin,
@@ -1671,7 +1734,8 @@
         renderSaved();
         renderQRResult(mapRecord);
 
-        syncGalleryToFirebase(`map_${mapKey}`, {
+        await syncGalleryToFirebase(`map_${mapKey}`, {
+          status: "active",
           cloud: CLOUD_NAME,
           mapKey,
           title: effectiveTitle,
@@ -1695,9 +1759,9 @@
         pin: rawPinInput,
         title,
         count: okItems.length,
-        fileIds,
-        thumbs,
-        previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${fileIds[0]}`,
+        fileIds: newFileIds,
+        thumbs: newThumbs,
+        previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${newFileIds[0]}`,
         shareUrl: "",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
@@ -1710,13 +1774,14 @@
 
       if (isBatch) {
         syncGalleryToFirebase(`batch_${record.id}`, {
+          status: "active",
           cloud: CLOUD_NAME,
           title,
           studio: studioBrand,
           pin: rawPinInput,
           pinHash: rawPinInput ? computePinDigest(rawPinInput) : "",
           pinLength: rawPinInput ? 4 : 0,
-          fileIds,
+          fileIds: newFileIds,
           ownerUid,
           record
         });
@@ -1747,7 +1812,7 @@
       const card = document.getElementById("resultCard");
       card.style.display = "flex";
       document.getElementById("resultPreview").src = record.thumbs[0] || record.previewUrl;
-      document.getElementById("resultBadge").textContent = record.pin ? `PIN: ${record.pin}` : "High HD";
+      document.getElementById("resultBadge").textContent = record.pin ? `PIN: ${record.pin}` : `${record.count} Photo(s)`;
       document.getElementById("activePinStatusText").textContent = record.pin
         ? `PIN Lock Active: ${record.pin}`
         : "PIN Lock: OFF (Public Access)";
@@ -1763,7 +1828,7 @@
         .join("");
 
       if (record.type === "map") {
-        document.getElementById("qrCaption").textContent = `Map ID: ${record.mapKey} • ${record.count} Photo(s)${record.pin ? " • PIN: " + record.pin : ""}`;
+        document.getElementById("qrCaption").textContent = `Permanent Map ID: ${record.mapKey} • ${record.count} Photo(s)${record.pin ? " • PIN: " + record.pin : ""}`;
       } else if (record.count > 1) {
         document.getElementById("qrCaption").textContent = `${record.title} • ${record.count} HD Photos${record.pin ? " • PIN: " + record.pin : ""}`;
       } else {
@@ -1812,7 +1877,7 @@
 
       ctx.fillStyle = "#a1a1a6";
       ctx.font = "22px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("INSTANT HIGH-HD PHOTO ACCESS", 360, 108);
+      ctx.fillText("LIVE PHOTO QR • SCAN FOR UPDATES", 360, 108);
 
       ctx.fillStyle = "#1c1c1e";
       ctx.font = "bold 34px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -1921,6 +1986,7 @@
               </div>
             </div>
             <div class="saved-btns">
+              ${rec.type === "map" ? `<button type="button" class="small-btn btn-add" onclick="prepareAddMoreToMap('${rec.mapKey}', '${(rec.rawTitle || "").replace(/'/g, "\\'")}')">+ Add</button>` : ""}
               <button type="button" class="small-btn btn-qr" onclick="openRecordQR(${rec.id})">Show QR</button>
               <button type="button" class="small-btn btn-del" onclick="deleteRecord(${rec.id})">Delete</button>
             </div>
@@ -1935,17 +2001,39 @@
       if (found) renderQRResult(found);
     }
 
-    function deleteRecord(id) {
+    async function deleteRecord(id) {
+      const target = savedRecords.find((r) => r.id === id);
       savedRecords = savedRecords.filter((r) => r.id !== id);
       persistRecords();
       renderSaved();
+
+      if (activeRecord && activeRecord.id === id) {
+        activeRecord = null;
+        activeShareUrl = "";
+        activePreviewUrl = "";
+        document.getElementById("resultCard").style.display = "none";
+      }
+
+      if (target) {
+        await deleteGalleryFromFirebase(getFirestoreDocIdForRecord(target));
+      }
     }
 
-    function deleteAllSaved() {
-      if (!confirm("Delete all saved items?")) return;
+    async function deleteAllSaved() {
+      if (!confirm("Delete all saved items from device & cloud?")) return;
+      const toDelete = [...savedRecords];
       savedRecords = [];
       localStorage.removeItem("snapqr_records_v6");
       renderSaved();
+
+      activeRecord = null;
+      activeShareUrl = "";
+      activePreviewUrl = "";
+      document.getElementById("resultCard").style.display = "none";
+
+      await Promise.all(
+        toDelete.map((rec) => deleteGalleryFromFirebase(getFirestoreDocIdForRecord(rec)))
+      );
     }
 
     // ================= GUEST VIEW =================
@@ -1957,34 +2045,50 @@
       try {
         if (hash.startsWith("#b=")) {
           const parsed = decodeCompact(hash.replace("#b=", ""));
+          const cloudDoc = parsed.d ? await fetchGalleryFromFirebase(parsed.d) : null;
+
+          if (cloudDoc && cloudDoc.status === "deleted") {
+            throw new Error("Gallery deleted by photographer");
+          }
+
+          const livePin = cloudDoc && typeof cloudDoc.pin === "string" ? cloudDoc.pin : (parsed.p || "");
+          const livePinHash = cloudDoc && cloudDoc.pin !== undefined
+            ? (cloudDoc.pin ? computePinDigest(cloudDoc.pin) : "")
+            : (parsed.ph || "");
+
           guestPayload = {
             cloud: parsed.c,
-            title: parsed.t || "Event Photos",
-            fileIds: parsed.f || [],
-            pin: parsed.p || "",
-            pinHash: parsed.ph || "",
-            pinLength: parsed.pl || (parsed.p ? String(parsed.p).length : 4),
+            title: (cloudDoc && cloudDoc.title) || parsed.t || "Event Photos",
+            fileIds: (cloudDoc && Array.isArray(cloudDoc.fileIds) && cloudDoc.fileIds.length) ? cloudDoc.fileIds : (parsed.f || []),
+            pin: livePin,
+            pinHash: livePinHash,
+            pinLength: livePin ? livePin.length : (parsed.pl || 4),
             studio: parsed.s || ""
           };
         } else if (hash.startsWith("#m=")) {
           const meta = decodeCompact(hash.replace("#m=", ""));
           document.getElementById("guestHeading").textContent = meta.t || meta.k;
-          document.getElementById("guestSub").textContent = "Fetching mapped photos...";
+          document.getElementById("guestSub").textContent = "Fetching live mapped photos...";
+
+          const cloudDoc = await fetchGalleryFromFirebase(`map_${meta.k}`);
+          if (cloudDoc && cloudDoc.status === "deleted") {
+            throw new Error("Gallery deleted by photographer");
+          }
 
           let fileIds = [];
+          if (cloudDoc && Array.isArray(cloudDoc.fileIds) && cloudDoc.fileIds.length) {
+            fileIds = [...cloudDoc.fileIds];
+          }
+
           try {
             const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json`;
             const res = await fetch(tagUrl);
             if (res.ok) {
               const listData = await res.json();
-              fileIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
+              const tagIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
+              fileIds = Array.from(new Set([...fileIds, ...tagIds]));
             }
           } catch (e) {}
-
-          const cloudDoc = await fetchGalleryFromFirebase(`map_${meta.k}`);
-          if (!fileIds.length && cloudDoc && Array.isArray(cloudDoc.fileIds)) {
-            fileIds = cloudDoc.fileIds;
-          }
 
           if (!fileIds.length) throw new Error("No photos found in tag or cloud");
 
@@ -2019,10 +2123,11 @@
           renderGuestTiles();
         }
       } catch (err) {
-        document.getElementById("guestHeading").textContent = "Photos Not Found";
-        document.getElementById("guestSub").innerHTML =
-          `Map list blocked or empty (${err.message || "Access Denied"}).<br/>` +
-          `Cloudinary Dashboard &rarr; Settings &rarr; Security &rarr; Restricted image types me <b>Resource list</b> uncheck karke Save karein.`;
+        const isDeleted = String(err.message || "").includes("deleted");
+        document.getElementById("guestHeading").textContent = isDeleted ? "Gallery Deleted" : "Photos Not Found";
+        document.getElementById("guestSub").innerHTML = isDeleted
+          ? "This QR gallery has been removed by the studio."
+          : `Map list blocked or empty (${err.message || "Access Denied"}).<br/>Cloudinary Dashboard &rarr; Settings &rarr; Security &rarr; Restricted image types me <b>Resource list</b> uncheck karke Save karein.`;
       }
     }
 
