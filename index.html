@@ -231,6 +231,7 @@
       color: var(--text);
       outline: none;
       font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
     }
 
     .pin-auto-btn {
@@ -683,14 +684,14 @@
 
     .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 380px;
       background: var(--card);
       border-radius: 20px;
       padding: 18px;
       color: var(--text);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
 
     .modal-card h3 {
@@ -828,7 +829,6 @@
         <button type="button" id="mapTab" onclick="setMode('map')">Map QR</button>
       </div>
 
-      <!-- Smart Quality & Credit Saver Selector -->
       <div class="quality-bar">
         <span id="qualityDesc"><b>High HD:</b> Sharp 2400px, saves ~8x credits</span>
         <div class="q-toggle-group">
@@ -840,7 +840,7 @@
       <div class="row-2">
         <input type="text" id="eventNameInput" class="input" placeholder="Guest / Table Name" />
         <div class="pin-input-wrap">
-          <input type="tel" id="pinInput" inputmode="numeric" maxlength="4" placeholder="4-Digit PIN" oninput="sanitizePinField(this)" />
+          <input type="text" id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-Digit PIN" autocomplete="off" />
           <button type="button" class="pin-auto-btn" onclick="generateRandomPin()" title="Auto 4-digit PIN">Auto</button>
         </div>
       </div>
@@ -851,7 +851,7 @@
       </div>
 
       <div class="info-pill" id="modeHint">
-        Single photo QR. High HD keeps crisp photo quality while saving Cloudinary credits.
+        Single photo QR. Set optional 4-digit PIN to lock guest gallery access.
       </div>
 
       <div class="btn-grid-3">
@@ -910,7 +910,7 @@
 
       <div class="pin-manage-bar">
         <span id="activePinStatusText">PIN Lock: OFF (Public Access)</span>
-        <button type="button" class="small-btn btn-qr" onclick="editActiveRecordPin()">Set / Edit PIN</button>
+        <button type="button" class="small-btn btn-qr" onclick="openEditPinModal()">Set / Edit PIN</button>
       </div>
 
       <div class="btn-grid">
@@ -942,12 +942,12 @@
       </p>
 
       <div class="pin-box" id="pinGateBox">
-        <p style="font-size: 0.8rem; font-weight: 600; color: var(--text);">Enter Event PIN to Unlock</p>
+        <p style="font-size: 0.8rem; font-weight: 600; color: var(--text);">Enter 4-Digit PIN to Unlock</p>
         <div class="pin-digits-row" id="pinCellsContainer">
-          <input type="tel" inputmode="numeric" maxlength="1" class="pin-digit-cell" data-idx="0" />
-          <input type="tel" inputmode="numeric" maxlength="1" class="pin-digit-cell" data-idx="1" />
-          <input type="tel" inputmode="numeric" maxlength="1" class="pin-digit-cell" data-idx="2" />
-          <input type="tel" inputmode="numeric" maxlength="1" class="pin-digit-cell" data-idx="3" />
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-cell" data-idx="0" autocomplete="off" />
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-cell" data-idx="1" autocomplete="off" />
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-cell" data-idx="2" autocomplete="off" />
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-digit-cell" data-idx="3" autocomplete="off" />
         </div>
         <p class="pin-error-text" id="pinErrorText">Incorrect PIN. Try again.</p>
         <button type="button" class="btn btn-primary" onclick="unlockGuestGallery()">Unlock Photos</button>
@@ -960,6 +960,25 @@
       <div class="guest-grid" id="guestGrid"></div>
     </section>
   </main>
+
+  <!-- STRICT 4-DIGIT EDIT PIN MODAL -->
+  <div class="modal-overlay" id="editPinModal" onclick="if(event.target.id==='editPinModal') closeEditPinModal()">
+    <div class="modal-card">
+      <h3>Set / Edit Gallery PIN</h3>
+      <p style="font-size: 0.8rem; color: var(--muted); line-height: 1.4;">
+        Enter an exact <b>4-digit</b> numeric PIN to lock this gallery, or leave blank to remove PIN lock.
+      </p>
+      <div class="pin-input-wrap">
+        <input type="text" id="modalPinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-Digit PIN (e.g. 4829)" autocomplete="off" />
+        <button type="button" class="pin-auto-btn" onclick="fillRandomModalPin()">Auto</button>
+      </div>
+      <p class="pin-error-text" id="modalPinError">PIN must be exact 4 digits (or empty to remove).</p>
+      <div class="btn-grid" style="margin-top: 4px;">
+        <button type="button" class="btn btn-secondary" onclick="closeEditPinModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveEditedPin()">Save PIN</button>
+      </div>
+    </div>
+  </div>
 
   <!-- EXTERNAL CAMERA (SONY / DSLR / OTG) MODAL -->
   <div class="modal-overlay" id="camConnectModal" onclick="if(event.target.id==='camConnectModal') closeCamModal()">
@@ -992,13 +1011,12 @@
     const PARALLEL_UPLOADS = 3;
     const FIRESTORE_COLLECTION = "snapqr_galleries";
 
-    // Smart High-HD limits (Keeps crisp visual quality while preventing 25MB camera files from eating credits)
     const SMART_MAX_EDGE = 2400;
     const SMART_JPEG_QUALITY = 0.88;
     const SMART_SKIP_UNDER_BYTES = 1.6 * 1024 * 1024;
 
     let currentMode = "single";
-    let qualityMode = "smart"; // 'smart' | 'raw'
+    let qualityMode = "smart";
     let selectedQueue = [];
     let queueBlobUrls = [];
     let failedFilesCache = [];
@@ -1016,7 +1034,10 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("studioHeaderTitle").textContent = studioBrand;
+      bindStrict4DigitLock(document.getElementById("pinInput"));
+      bindStrict4DigitLock(document.getElementById("modalPinInput"));
       setupPinDigitInputs();
+
       const hash = window.location.hash;
       if (hash.startsWith("#b=") || hash.startsWith("#m=")) {
         initGuestGallery();
@@ -1025,6 +1046,34 @@
         await syncUserRecordsFromFirebase();
       }
     });
+
+    // Hard 4-digit numeric lock (blocks 5th digit on Android & Desktop keyboards + paste)
+    function bindStrict4DigitLock(inputEl) {
+      if (!inputEl) return;
+
+      inputEl.addEventListener("beforeinput", (e) => {
+        if (!e.data) return;
+        const digitsOnly = e.data.replace(/\D/g, "");
+        if (!digitsOnly) {
+          e.preventDefault();
+          return;
+        }
+        const start = inputEl.selectionStart ?? inputEl.value.length;
+        const end = inputEl.selectionEnd ?? inputEl.value.length;
+        const selectedLen = Math.max(0, end - start);
+        const currentDigits = inputEl.value.replace(/\D/g, "");
+        if (currentDigits.length - selectedLen >= 4) {
+          e.preventDefault();
+        }
+      });
+
+      inputEl.addEventListener("input", () => {
+        const cleaned = String(inputEl.value || "").replace(/\D/g, "").slice(0, 4);
+        if (inputEl.value !== cleaned) {
+          inputEl.value = cleaned;
+        }
+      });
+    }
 
     function setQualityMode(mode) {
       qualityMode = mode;
@@ -1036,7 +1085,6 @@
       if (selectedQueue.length) renderQueue();
     }
 
-    // Smart client-side High-HD optimizer (preserves clarity, trims bloated camera MBs)
     function optimizePhotoForCreditSaving(file) {
       return new Promise((resolve) => {
         if (qualityMode === "raw" || file.size <= SMART_SKIP_UNDER_BYTES) {
@@ -1100,13 +1148,13 @@
     }
 
     // ================= SMART PIN HELPERS =================
-    function sanitizePinField(el) {
-      el.value = String(el.value || "").replace(/\D/g, "").slice(0, 4);
+    function generateRandomPin() {
+      document.getElementById("pinInput").value = String(Math.floor(1000 + Math.random() * 9000));
     }
 
-    function generateRandomPin() {
-      const randomPin = String(Math.floor(1000 + Math.random() * 9000));
-      document.getElementById("pinInput").value = randomPin;
+    function fillRandomModalPin() {
+      document.getElementById("modalPinInput").value = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById("modalPinError").style.display = "none";
     }
 
     function computePinDigest(pin, salt = "snapqr26") {
@@ -1148,20 +1196,32 @@
       return `${baseOrigin}#b=${encodeCompact(batchObj)}`;
     }
 
-    async function editActiveRecordPin() {
+    function openEditPinModal() {
       if (!activeRecord) return;
-      const currentPin = activeRecord.pin || "";
-      const entered = prompt(
-        "Enter new 4-digit PIN (or leave EMPTY to remove PIN lock):",
-        currentPin
-      );
-      if (entered === null) return;
+      const modalInput = document.getElementById("modalPinInput");
+      modalInput.value = String(activeRecord.pin || "").replace(/\D/g, "").slice(0, 4);
+      document.getElementById("modalPinError").style.display = "none";
+      document.getElementById("editPinModal").classList.add("show");
+      setTimeout(() => modalInput.focus(), 100);
+    }
 
-      const cleanPin = entered.replace(/\D/g, "").slice(0, 4);
-      if (entered.trim() !== "" && cleanPin.length < 4) {
-        alert("Please enter a 4-digit numeric PIN (or leave blank to remove PIN).");
+    function closeEditPinModal() {
+      document.getElementById("editPinModal").classList.remove("show");
+    }
+
+    async function saveEditedPin() {
+      if (!activeRecord) return;
+      const modalInput = document.getElementById("modalPinInput");
+      const errEl = document.getElementById("modalPinError");
+      const cleanPin = String(modalInput.value || "").replace(/\D/g, "").slice(0, 4);
+
+      if (cleanPin.length > 0 && cleanPin.length !== 4) {
+        errEl.style.display = "block";
         return;
       }
+
+      errEl.style.display = "none";
+      closeEditPinModal();
 
       activeRecord.pin = cleanPin;
       if (cleanPin && activeRecord.type === "single") {
@@ -1181,7 +1241,7 @@
       await syncGalleryToFirebase(docKey, {
         pin: cleanPin,
         pinHash: cleanPin ? computePinDigest(cleanPin) : "",
-        pinLength: cleanPin ? cleanPin.length : 0,
+        pinLength: cleanPin ? 4 : 0,
         record: activeRecord
       });
     }
@@ -1481,7 +1541,7 @@
       document.getElementById("retryBanner").style.display = "none";
 
       const rawPinInput = document.getElementById("pinInput").value.trim().replace(/\D/g, "").slice(0, 4);
-      if (rawPinInput.length > 0 && rawPinInput.length < 4) {
+      if (rawPinInput.length > 0 && rawPinInput.length !== 4) {
         showError("PIN must be exact 4 digits (e.g. 1234) or leave it blank.");
         return;
       }
@@ -1577,7 +1637,6 @@
       statusEl.textContent = `Uploaded ${okItems.length}/${totalFiles}${savedMBText}`;
 
       const fileIds = okItems.map((item) => `${item.public_id}.${item.format}`);
-      // Smart credit-saving thumbnail delivery
       const thumbs = okItems.map((item) => item.secure_url.replace("/upload/", "/upload/w_420,q_auto:eco,f_auto/"));
       const customName = document.getElementById("eventNameInput").value.trim();
       const ownerUid = (typeof auth !== "undefined" && auth.currentUser) ? auth.currentUser.uid : null;
@@ -1619,7 +1678,7 @@
           studio: studioBrand,
           pin: effectivePin,
           pinHash: effectivePin ? computePinDigest(effectivePin) : "",
-          pinLength: effectivePin ? effectivePin.length : 0,
+          pinLength: effectivePin ? 4 : 0,
           fileIds: mergedIds,
           ownerUid,
           record: mapRecord
@@ -1656,7 +1715,7 @@
           studio: studioBrand,
           pin: rawPinInput,
           pinHash: rawPinInput ? computePinDigest(rawPinInput) : "",
-          pinLength: rawPinInput ? rawPinInput.length : 0,
+          pinLength: rawPinInput ? 4 : 0,
           fileIds,
           ownerUid,
           record
@@ -1889,7 +1948,7 @@
       renderSaved();
     }
 
-    // ================= GUEST VIEW (CREDIT-SAVING THUMBS + FULL HD DOWNLOAD) =================
+    // ================= GUEST VIEW =================
     async function initGuestGallery() {
       document.getElementById("studioView").style.display = "none";
       document.getElementById("guestView").style.display = "flex";
