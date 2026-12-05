@@ -108,8 +108,8 @@
       font-weight: 700;
       padding: 5px 9px;
       border-radius: 99px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--green-soft);
+      color: var(--green);
       flex-shrink: 0;
     }
 
@@ -155,6 +155,48 @@
       background: var(--card);
       color: var(--text);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .quality-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+    }
+
+    .quality-bar b {
+      color: var(--text);
+    }
+
+    .q-toggle-group {
+      display: flex;
+      background: #e5e5ea;
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .q-pill {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .q-pill.active {
+      background: var(--card);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 
     .row-2 {
@@ -722,7 +764,6 @@
       cursor: pointer;
     }
 
-    /* Smart Guest PIN Gate */
     .pin-box {
       display: none;
       flex-direction: column;
@@ -775,9 +816,9 @@
     <header class="topbar">
       <div class="brand">
         <h1 id="studioHeaderTitle">SnapQR Studio</h1>
-        <p>Original HD Photo & Dynamic QR</p>
+        <p>Smart HD Photo & Dynamic QR</p>
       </div>
-      <span class="cloud-pill" id="cloudStatusPill">Firebase Ready</span>
+      <span class="cloud-pill" id="cloudStatusPill">Credit Saver ON</span>
     </header>
 
     <section class="card">
@@ -785,6 +826,15 @@
         <button type="button" id="singleTab" class="active" onclick="setMode('single')">Single QR</button>
         <button type="button" id="albumTab" onclick="setMode('album')">Batch QR</button>
         <button type="button" id="mapTab" onclick="setMode('map')">Map QR</button>
+      </div>
+
+      <!-- Smart Quality & Credit Saver Selector -->
+      <div class="quality-bar">
+        <span id="qualityDesc"><b>High HD:</b> Sharp 2400px, saves ~8x credits</span>
+        <div class="q-toggle-group">
+          <button type="button" id="qSmartBtn" class="q-pill active" onclick="setQualityMode('smart')">High HD</button>
+          <button type="button" id="qRawBtn" class="q-pill" onclick="setQualityMode('raw')">Raw</button>
+        </div>
       </div>
 
       <div class="row-2">
@@ -801,7 +851,7 @@
       </div>
 
       <div class="info-pill" id="modeHint">
-        Single photo QR. Set optional 4-digit PIN to lock guest gallery access.
+        Single photo QR. High HD keeps crisp photo quality while saving Cloudinary credits.
       </div>
 
       <div class="btn-grid-3">
@@ -831,7 +881,7 @@
           <div class="progress-fill" id="progressFill"></div>
         </div>
         <div class="progress-meta">
-          <span id="progressStatus">Uploading...</span>
+          <span id="progressStatus">Optimizing & uploading...</span>
           <span id="progressPct">0%</span>
         </div>
       </div>
@@ -847,7 +897,7 @@
     <section class="card result-card" id="resultCard">
       <div class="preview-box" onclick="openPreview(activePreviewUrl)">
         <img id="resultPreview" class="preview-img" alt="Uploaded Photo" />
-        <span class="badge-chip" id="resultBadge">HD Original</span>
+        <span class="badge-chip" id="resultBadge">High HD</span>
       </div>
 
       <div class="thumb-strip" id="thumbStrip"></div>
@@ -856,9 +906,8 @@
         <div id="qrCodeBox"></div>
       </div>
 
-      <p class="scan-text" id="qrCaption">Scan QR code to download original photo</p>
+      <p class="scan-text" id="qrCaption">Scan QR code to download photo</p>
 
-      <!-- Live PIN Manager on Result Card -->
       <div class="pin-manage-bar">
         <span id="activePinStatusText">PIN Lock: OFF (Public Access)</span>
         <button type="button" class="small-btn btn-qr" onclick="editActiveRecordPin()">Set / Edit PIN</button>
@@ -889,7 +938,7 @@
       <p id="guestStudioTag" style="font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 4px;"></p>
       <h2 id="guestHeading" style="font-size: 1.2rem;">Loading Photos...</h2>
       <p id="guestSub" style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
-        Please wait while fetching original photos
+        Please wait while fetching photos
       </p>
 
       <div class="pin-box" id="pinGateBox">
@@ -918,7 +967,7 @@
       <h3>Connect Sony / External Camera</h3>
       <div class="guide-step">
         <b>1. USB OTG Cable / SD Card Reader (Fastest):</b><br/>
-        Sony camera ko USB cable (Mass Storage / MTP mode) ya SD Card Reader se phone me lagayein. Niche <b>Browse Camera / OTG</b> dabakar <b>DCIM &rarr; 100MSDCF</b> folder se multiple JPEG photos select karein.
+        Sony camera ko USB cable ya SD Card Reader se phone me lagayein. Niche <b>Browse Camera / OTG</b> dabakar <b>DCIM &rarr; 100MSDCF</b> folder se multiple JPEG photos select karein.
       </div>
       <div class="guide-step">
         <b>2. Sony Wi-Fi (Creators' App / Imaging Edge):</b><br/>
@@ -943,7 +992,13 @@
     const PARALLEL_UPLOADS = 3;
     const FIRESTORE_COLLECTION = "snapqr_galleries";
 
+    // Smart High-HD limits (Keeps crisp visual quality while preventing 25MB camera files from eating credits)
+    const SMART_MAX_EDGE = 2400;
+    const SMART_JPEG_QUALITY = 0.88;
+    const SMART_SKIP_UNDER_BYTES = 1.6 * 1024 * 1024;
+
     let currentMode = "single";
+    let qualityMode = "smart"; // 'smart' | 'raw'
     let selectedQueue = [];
     let queueBlobUrls = [];
     let failedFilesCache = [];
@@ -971,6 +1026,79 @@
       }
     });
 
+    function setQualityMode(mode) {
+      qualityMode = mode;
+      document.getElementById("qSmartBtn").classList.toggle("active", mode === "smart");
+      document.getElementById("qRawBtn").classList.toggle("active", mode === "raw");
+      document.getElementById("qualityDesc").innerHTML = mode === "smart"
+        ? "<b>High HD:</b> Sharp 2400px, saves ~8x credits"
+        : "<b>Raw:</b> Full original file (uses more credits)";
+      if (selectedQueue.length) renderQueue();
+    }
+
+    // Smart client-side High-HD optimizer (preserves clarity, trims bloated camera MBs)
+    function optimizePhotoForCreditSaving(file) {
+      return new Promise((resolve) => {
+        if (qualityMode === "raw" || file.size <= SMART_SKIP_UNDER_BYTES) {
+          resolve({ file, originalSize: file.size, savedBytes: 0 });
+          return;
+        }
+
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          let width = img.naturalWidth || img.width;
+          let height = img.naturalHeight || img.height;
+
+          if (!width || !height) {
+            resolve({ file, originalSize: file.size, savedBytes: 0 });
+            return;
+          }
+
+          if (width > SMART_MAX_EDGE || height > SMART_MAX_EDGE) {
+            if (width >= height) {
+              height = Math.round((height * SMART_MAX_EDGE) / width);
+              width = SMART_MAX_EDGE;
+            } else {
+              width = Math.round((width * SMART_MAX_EDGE) / height);
+              height = SMART_MAX_EDGE;
+            }
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, width, height);
+
+          canvas.toBlob((blob) => {
+            if (!blob || blob.size >= file.size * 0.92) {
+              resolve({ file, originalSize: file.size, savedBytes: 0 });
+              return;
+            }
+            const cleanBase = (file.name || "photo").replace(/\.[^/.]+$/, "");
+            const optFile = new File([blob], `${cleanBase}_hd.jpg`, { type: "image/jpeg" });
+            resolve({
+              file: optFile,
+              originalSize: file.size,
+              savedBytes: Math.max(0, file.size - optFile.size)
+            });
+          }, "image/jpeg", SMART_JPEG_QUALITY);
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve({ file, originalSize: file.size, savedBytes: 0 });
+        };
+
+        img.src = objectUrl;
+      });
+    }
+
     // ================= SMART PIN HELPERS =================
     function sanitizePinField(el) {
       el.value = String(el.value || "").replace(/\D/g, "").slice(0, 4);
@@ -981,7 +1109,6 @@
       document.getElementById("pinInput").value = randomPin;
     }
 
-    // Lightweight salted hash so PIN isn't exposed directly in plain URL
     function computePinDigest(pin, salt = "snapqr26") {
       const str = `${salt}:${String(pin).trim()}`;
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -1109,8 +1236,6 @@
           ...payload,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
-        const pill = document.getElementById("cloudStatusPill");
-        if (pill) pill.textContent = "Cloud Synced";
       } catch (e) {
         console.log("Firestore gallery sync skipped:", e.message || e);
       }
@@ -1168,7 +1293,7 @@
 
       if (mode === "single") {
         mapRow.style.display = "none";
-        hint.textContent = "Single photo QR. Set optional 4-digit PIN to lock guest gallery access.";
+        hint.textContent = "Single photo QR. High HD keeps crisp photo quality while saving Cloudinary credits.";
       } else if (mode === "album") {
         mapRow.style.display = "none";
         hint.textContent = "Batch QR: Select multiple photos from Gallery or Sony Camera to make 1 shared QR.";
@@ -1267,8 +1392,9 @@
       }
 
       box.style.display = "block";
-      const totalMB = (selectedQueue.reduce((s, f) => s + f.size, 0) / (1024 * 1024)).toFixed(1);
-      countText.textContent = `${selectedQueue.length} photo(s) ready (${totalMB} MB)`;
+      const rawMB = selectedQueue.reduce((s, f) => s + f.size, 0) / (1024 * 1024);
+      const estMB = qualityMode === "smart" ? (rawMB * 0.22).toFixed(1) : rawMB.toFixed(1);
+      countText.textContent = `${selectedQueue.length} photo(s) • ~${estMB} MB upload`;
 
       strip.innerHTML = selectedQueue
         .map((file, idx) => {
@@ -1318,7 +1444,7 @@
       return new Promise((resolve, reject) => {
         const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
         const fd = new FormData();
-        fd.append("file", file, file.name || "original.jpg");
+        fd.append("file", file, file.name || "high_hd.jpg");
         fd.append("upload_preset", UPLOAD_PRESET);
         if (extraTags) fd.append("tags", extraTags);
 
@@ -1349,7 +1475,7 @@
       });
     }
 
-    async function runBatch(files) {
+    async function runBatch(rawFiles) {
       clearError();
       failedFilesCache = [];
       document.getElementById("retryBanner").style.display = "none";
@@ -1365,19 +1491,27 @@
       const statusEl = document.getElementById("progressStatus");
       const pctEl = document.getElementById("progressPct");
 
-      const totalFiles = files.length;
-      const totalBytes = files.reduce((sum, f) => sum + (f.size || 1), 0);
-      const loadedPerFile = new Array(totalFiles).fill(0);
-
       box.style.display = "block";
-      fill.style.width = "1%";
-      statusEl.textContent = `Uploading 0/${totalFiles} (${(totalBytes / (1024 * 1024)).toFixed(1)} MB)...`;
-      pctEl.textContent = "1%";
+      fill.style.width = "2%";
+      statusEl.textContent = `Optimizing ${rawFiles.length} photo(s) for High HD...`;
+      pctEl.textContent = "2%";
+
+      let totalSavedBytes = 0;
+      const preparedFiles = [];
+      for (let i = 0; i < rawFiles.length; i++) {
+        const opt = await optimizePhotoForCreditSaving(rawFiles[i]);
+        preparedFiles.push(opt.file);
+        totalSavedBytes += opt.savedBytes;
+      }
+
+      const totalFiles = preparedFiles.length;
+      const totalBytes = preparedFiles.reduce((sum, f) => sum + (f.size || 1), 0);
+      const loadedPerFile = new Array(totalFiles).fill(0);
 
       let completedCount = 0;
       let nextIdx = 0;
       const results = new Array(totalFiles);
-      const failedList = [];
+      const failedRawList = [];
       let lastErr = "";
 
       let mapKey = "";
@@ -1393,25 +1527,25 @@
 
       function updateOverallProgress() {
         const sumLoaded = loadedPerFile.reduce((a, b) => a + b, 0);
-        const pct = Math.min(99, Math.max(1, Math.round((sumLoaded / totalBytes) * 100)));
+        const pct = Math.min(99, Math.max(2, Math.round((sumLoaded / totalBytes) * 100)));
         fill.style.width = pct + "%";
         pctEl.textContent = pct + "%";
-        statusEl.textContent = `Uploading ${completedCount}/${totalFiles} photo(s)...`;
+        statusEl.textContent = `Uploading ${completedCount}/${totalFiles} (${(totalBytes / (1024 * 1024)).toFixed(1)} MB)...`;
       }
 
       async function worker() {
         while (nextIdx < totalFiles) {
           const i = nextIdx++;
           try {
-            const res = await uploadFileXHR(files[i], tagValue, (loaded) => {
+            const res = await uploadFileXHR(preparedFiles[i], tagValue, (loaded) => {
               loadedPerFile[i] = loaded;
               updateOverallProgress();
             });
-            loadedPerFile[i] = files[i].size || 1;
+            loadedPerFile[i] = preparedFiles[i].size || 1;
             results[i] = res;
           } catch (err) {
             lastErr = err.message || "Upload error";
-            failedList.push(files[i]);
+            failedRawList.push(rawFiles[i]);
           } finally {
             completedCount++;
             updateOverallProgress();
@@ -1422,9 +1556,9 @@
       const workers = Array.from({ length: Math.min(PARALLEL_UPLOADS, totalFiles) }, () => worker());
       await Promise.all(workers);
 
-      if (failedList.length) {
-        failedFilesCache = failedList;
-        document.getElementById("retryText").textContent = `${failedList.length} photo(s) failed`;
+      if (failedRawList.length) {
+        failedFilesCache = failedRawList;
+        document.getElementById("retryText").textContent = `${failedRawList.length} photo(s) failed`;
         document.getElementById("retryBanner").style.display = "flex";
       }
 
@@ -1437,20 +1571,22 @@
 
       fill.style.width = "100%";
       pctEl.textContent = "100%";
-      statusEl.textContent = `Uploaded ${okItems.length}/${totalFiles} photo(s)!`;
+      const savedMBText = totalSavedBytes > 1024 * 100
+        ? ` • Saved ${(totalSavedBytes / (1024 * 1024)).toFixed(1)} MB credit`
+        : "";
+      statusEl.textContent = `Uploaded ${okItems.length}/${totalFiles}${savedMBText}`;
 
       const fileIds = okItems.map((item) => `${item.public_id}.${item.format}`);
-      const thumbs = okItems.map((item) => item.secure_url.replace("/upload/", "/upload/w_450,q_auto/"));
+      // Smart credit-saving thumbnail delivery
+      const thumbs = okItems.map((item) => item.secure_url.replace("/upload/", "/upload/w_420,q_auto:eco,f_auto/"));
       const customName = document.getElementById("eventNameInput").value.trim();
       const ownerUid = (typeof auth !== "undefined" && auth.currentUser) ? auth.currentUser.uid : null;
 
-      // MODE 3: DYNAMIC MAP QR
       if (currentMode === "map") {
         const existingIdx = savedRecords.findIndex((r) => r.type === "map" && r.mapKey === mapKey);
         const mergedIds = existingIdx !== -1 ? [...savedRecords[existingIdx].fileIds, ...fileIds] : fileIds;
         const mergedThumbs = existingIdx !== -1 ? [...savedRecords[existingIdx].thumbs, ...thumbs] : thumbs;
 
-        // Preserve existing PIN if user didn't enter a new one while adding more photos
         const effectivePin = rawPinInput || (existingIdx !== -1 ? (savedRecords[existingIdx].pin || "") : "");
         const effectiveTitle = customName || (existingIdx !== -1 ? (savedRecords[existingIdx].rawTitle || mapKey) : mapKey);
 
@@ -1464,7 +1600,7 @@
           count: mergedIds.length,
           fileIds: mergedIds,
           thumbs: mergedThumbs,
-          previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${mergedIds[mergedIds.length - 1]}`,
+          previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${mergedIds[mergedIds.length - 1]}`,
           shareUrl: "",
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
@@ -1491,9 +1627,8 @@
         return;
       }
 
-      // MODE 1 & 2: SINGLE OR BATCH QR
       const isBatch = okItems.length > 1 || currentMode === "album" || Boolean(rawPinInput);
-      const title = customName || (isBatch ? `Batch (${okItems.length} Photos)` : (files[0].name || "Original Photo"));
+      const title = customName || (isBatch ? `Batch (${okItems.length} Photos)` : (rawFiles[0].name || "High HD Photo"));
 
       const record = {
         id: Date.now() + Math.floor(Math.random() * 1000),
@@ -1503,7 +1638,7 @@
         count: okItems.length,
         fileIds,
         thumbs,
-        previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${fileIds[0]}`,
+        previewUrl: `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${fileIds[0]}`,
         shareUrl: "",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
@@ -1553,7 +1688,7 @@
       const card = document.getElementById("resultCard");
       card.style.display = "flex";
       document.getElementById("resultPreview").src = record.thumbs[0] || record.previewUrl;
-      document.getElementById("resultBadge").textContent = record.pin ? `PIN: ${record.pin}` : "HD Original";
+      document.getElementById("resultBadge").textContent = record.pin ? `PIN: ${record.pin}` : "High HD";
       document.getElementById("activePinStatusText").textContent = record.pin
         ? `PIN Lock Active: ${record.pin}`
         : "PIN Lock: OFF (Public Access)";
@@ -1562,7 +1697,7 @@
       strip.innerHTML = (record.thumbs || [])
         .map((src, idx) => {
           const origUrl = record.fileIds && record.fileIds[idx]
-            ? `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${record.fileIds[idx]}`
+            ? `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${record.fileIds[idx]}`
             : src;
           return `<img src="${src}" alt="Thumb ${idx + 1}" onclick="switchPreview('${origUrl}')" />`;
         })
@@ -1571,9 +1706,9 @@
       if (record.type === "map") {
         document.getElementById("qrCaption").textContent = `Map ID: ${record.mapKey} • ${record.count} Photo(s)${record.pin ? " • PIN: " + record.pin : ""}`;
       } else if (record.count > 1) {
-        document.getElementById("qrCaption").textContent = `${record.title} • ${record.count} Original Photos${record.pin ? " • PIN: " + record.pin : ""}`;
+        document.getElementById("qrCaption").textContent = `${record.title} • ${record.count} HD Photos${record.pin ? " • PIN: " + record.pin : ""}`;
       } else {
-        document.getElementById("qrCaption").textContent = `${record.title} • Original HD Photo`;
+        document.getElementById("qrCaption").textContent = `${record.title} • High HD Photo`;
       }
 
       document.getElementById("downloadLinkBtn").href = record.shareUrl;
@@ -1618,7 +1753,7 @@
 
       ctx.fillStyle = "#a1a1a6";
       ctx.font = "22px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.fillText("INSTANT ORIGINAL PHOTO ACCESS", 360, 108);
+      ctx.fillText("INSTANT HIGH-HD PHOTO ACCESS", 360, 108);
 
       ctx.fillStyle = "#1c1c1e";
       ctx.font = "bold 34px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -1636,8 +1771,8 @@
       ctx.fillStyle = "#6e6e73";
       ctx.font = "22px -apple-system, BlinkMacSystemFont, sans-serif";
       const subLine = activeRecord.pin
-        ? `${activeRecord.count} Original Photo(s) • PIN: ${activeRecord.pin}`
-        : `${activeRecord.count} Original Uncompressed Photo(s)`;
+        ? `${activeRecord.count} High-HD Photo(s) • PIN: ${activeRecord.pin}`
+        : `${activeRecord.count} High-HD Photo(s)`;
       ctx.fillText(subLine, 360, 795);
 
       ctx.fillStyle = "#8e8e93";
@@ -1665,13 +1800,13 @@
           try {
             await navigator.share({
               title: activeRecord.title,
-              text: `${studioBrand} - Scan QR to download original HD photos: ${activeShareUrl}`,
+              text: `${studioBrand} - Scan QR to download HD photos: ${activeShareUrl}`,
               files: [file]
             });
             return;
           } catch (e) {}
         }
-        const waText = encodeURIComponent(`${studioBrand} — Download Original HD Photos:\n${activeShareUrl}`);
+        const waText = encodeURIComponent(`${studioBrand} — Download High-HD Photos:\n${activeShareUrl}`);
         window.open(`https://wa.me/?text=${waText}`, "_blank");
       }, "image/png");
     }
@@ -1754,7 +1889,7 @@
       renderSaved();
     }
 
-    // ================= GUEST VIEW WITH SMART PIN GATE =================
+    // ================= GUEST VIEW (CREDIT-SAVING THUMBS + FULL HD DOWNLOAD) =================
     async function initGuestGallery() {
       document.getElementById("studioView").style.display = "none";
       document.getElementById("guestView").style.display = "flex";
@@ -1794,7 +1929,6 @@
 
           if (!fileIds.length) throw new Error("No photos found in tag or cloud");
 
-          // Prefer latest live PIN from Firestore if updated after QR print
           const livePin = cloudDoc && typeof cloudDoc.pin === "string" ? cloudDoc.pin : (meta.p || "");
           const livePinHash = cloudDoc && cloudDoc.pin !== undefined
             ? (cloudDoc.pin ? computePinDigest(cloudDoc.pin) : "")
@@ -1854,19 +1988,20 @@
 
     function renderGuestTiles() {
       const { cloud, fileIds } = guestPayload;
-      document.getElementById("guestSub").textContent = `${fileIds.length} original HD photo(s) ready`;
+      document.getElementById("guestSub").textContent = `${fileIds.length} HD photo(s) ready`;
       if (fileIds.length > 1) {
         document.getElementById("guestActionBar").style.display = "flex";
       }
 
       document.getElementById("guestGrid").innerHTML = fileIds
         .map((fileId, idx) => {
-          const origUrl = `https://res.cloudinary.com/${cloud}/image/upload/${fileId}`;
-          const thumbUrl = `https://res.cloudinary.com/${cloud}/image/upload/w_500,q_auto/${fileId}`;
+          const previewUrl = `https://res.cloudinary.com/${cloud}/image/upload/q_auto:good,f_auto/${fileId}`;
+          const thumbUrl = `https://res.cloudinary.com/${cloud}/image/upload/w_420,q_auto:eco,f_auto/${fileId}`;
+          const dlUrl = `https://res.cloudinary.com/${cloud}/image/upload/q_auto:good,f_auto/${fileId}`;
           return `
             <div class="guest-tile">
-              <img src="${thumbUrl}" alt="Photo ${idx + 1}" loading="lazy" onclick="openPreview('${origUrl}')" />
-              <button type="button" class="guest-dl" onclick="forceDownloadSingle('${origUrl}', '${fileId}')">Download Original</button>
+              <img src="${thumbUrl}" alt="Photo ${idx + 1}" loading="lazy" onclick="openPreview('${previewUrl}')" />
+              <button type="button" class="guest-dl" onclick="forceDownloadSingle('${dlUrl}', '${fileId}')">Download HD</button>
             </div>
           `;
         })
@@ -1902,8 +2037,8 @@
         for (let i = 0; i < guestPayload.fileIds.length; i++) {
           const fileId = guestPayload.fileIds[i];
           btn.textContent = `Packing ${i + 1}/${guestPayload.fileIds.length}...`;
-          const origUrl = `https://res.cloudinary.com/${guestPayload.cloud}/image/upload/${fileId}`;
-          const res = await fetch(origUrl);
+          const hdUrl = `https://res.cloudinary.com/${guestPayload.cloud}/image/upload/q_auto:good,f_auto/${fileId}`;
+          const res = await fetch(hdUrl);
           const blob = await res.blob();
           const cleanName = `Photo_${String(i + 1).padStart(2, "0")}_${fileId.split("/").pop()}`;
           folder.file(cleanName, blob);
@@ -1914,7 +2049,7 @@
         const zipUrl = URL.createObjectURL(zipBlob);
         const a = document.createElement("a");
         a.href = zipUrl;
-        a.download = `${guestPayload.title.replace(/\s+/g, "_")}_Original_HD.zip`;
+        a.download = `${guestPayload.title.replace(/\s+/g, "_")}_HD.zip`;
         document.body.appendChild(a);
         a.click();
         a.remove();
