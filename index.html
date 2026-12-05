@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SnapQR Studio — Original Photo & Dynamic QR</title>
+  <title>SnapQR Studio Pro — Event Photo & Dynamic QR</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
       --bg: #f2f2f7;
-      --glass: rgba(255, 255, 255, 0.92);
+      --glass: rgba(255, 255, 255, 0.94);
       --card: #ffffff;
       --text: #1c1c1e;
       --muted: #6e6e73;
       --accent: #0071e3;
-      --accent-soft: rgba(0, 113, 227, 0.12);
+      --accent-soft: rgba(0, 113, 227, 0.11);
+      --green: #248a3d;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --amber: #b25000;
+      --amber-soft: rgba(255, 149, 0, 0.14);
       --danger: #ff3b30;
       --danger-soft: rgba(255, 59, 48, 0.12);
       --border: rgba(0, 0, 0, 0.08);
@@ -40,7 +45,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 14px 12px 48px;
+      padding: 14px 12px 56px;
     }
 
     .app {
@@ -61,27 +66,32 @@
     }
 
     .brand h1 {
-      font-size: 1.3rem;
+      font-size: 1.28rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
 
     .brand p {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .host-btn {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--accent);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 7px 11px;
+      padding: 7px 10px;
       border-radius: 10px;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .card {
@@ -128,16 +138,22 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .input {
       width: 100%;
       min-width: 0;
-      padding: 11px 13px;
+      padding: 11px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 0.88rem;
-      margin-bottom: 10px;
+      font-size: 0.86rem;
       outline: none;
     }
 
@@ -152,7 +168,6 @@
     }
 
     .map-row .input {
-      margin-bottom: 0;
       flex: 1;
     }
 
@@ -176,25 +191,32 @@
       border-radius: 11px;
       padding: 8px 11px;
       margin-bottom: 12px;
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .warn-pill {
       display: none;
       font-size: 0.75rem;
-      color: #b25000;
-      background: rgba(255, 149, 0, 0.14);
+      color: var(--amber);
+      background: var(--amber-soft);
       border-radius: 11px;
       padding: 8px 11px;
       margin-bottom: 12px;
       line-height: 1.35;
     }
 
+    .btn-grid-3 {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
     .btn-grid {
       width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .btn {
@@ -203,20 +225,25 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 12px 10px;
+      gap: 5px;
+      padding: 11px 8px;
       border-radius: 13px;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 600;
       border: none;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .btn:active {
       transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      pointer-events: none;
     }
 
     .btn-primary {
@@ -229,6 +256,12 @@
       color: var(--text);
     }
 
+    .btn-cam {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(52, 199, 89, 0.28);
+    }
+
     .file-hidden {
       position: absolute;
       width: 1px;
@@ -237,7 +270,66 @@
       pointer-events: none;
     }
 
-    /* Smooth Real-Time Progress Bar */
+    /* Selected Queue */
+    .queue-box {
+      display: none;
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .queue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .queue-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 9px;
+    }
+
+    .q-item {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f2f2f7;
+    }
+
+    .q-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .q-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* Progress */
     .progress-box {
       display: none;
       width: 100%;
@@ -267,6 +359,20 @@
       color: var(--muted);
       margin-top: 6px;
       font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .retry-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 0.78rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .error-banner {
@@ -288,12 +394,13 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .preview-box {
       width: 100%;
       cursor: pointer;
+      position: relative;
     }
 
     .preview-img {
@@ -305,6 +412,18 @@
       display: block;
     }
 
+    .badge-chip {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
     .thumb-strip {
       width: 100%;
       display: flex;
@@ -314,8 +433,8 @@
     }
 
     .thumb-strip img {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 9px;
       object-fit: cover;
       border: 1px solid var(--border);
@@ -334,7 +453,7 @@
     }
 
     .scan-text {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
       word-break: break-word;
     }
@@ -425,7 +544,7 @@
       border: none;
       border-radius: 8px;
       padding: 6px 9px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -443,18 +562,43 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.88);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       padding: 16px;
       z-index: 200;
     }
 
     .modal-overlay.show {
       display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .guide-step {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 12px;
     }
 
     .modal-img {
@@ -473,6 +617,13 @@
       font-weight: 700;
       font-size: 0.85rem;
       cursor: pointer;
+    }
+
+    /* Guest View */
+    .guest-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .guest-grid {
@@ -499,13 +650,21 @@
     }
 
     .guest-dl {
+      border: none;
       background: var(--accent);
       color: #ffffff;
-      text-decoration: none;
       text-align: center;
-      padding: 8px;
+      padding: 9px;
       font-size: 0.78rem;
       font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pin-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
     }
   </style>
 </head>
@@ -515,10 +674,13 @@
   <main class="app" id="studioView">
     <header class="topbar">
       <div class="brand">
-        <h1>SnapQR Studio</h1>
-        <p>Original Size Photo & Dynamic QR</p>
+        <h1 id="studioHeaderTitle">SnapQR Studio</h1>
+        <p>Original HD Photo & Dynamic QR</p>
       </div>
-      <button type="button" class="host-btn" onclick="setPublicUrl()">Live URL</button>
+      <div class="top-actions">
+        <button type="button" class="host-btn" onclick="setStudioBranding()">Studio</button>
+        <button type="button" class="host-btn" onclick="setPublicUrl()">Live URL</button>
+      </div>
     </header>
 
     <section class="card">
@@ -528,28 +690,46 @@
         <button type="button" id="mapTab" onclick="setMode('map')">Map QR</button>
       </div>
 
-      <input type="text" id="eventNameInput" class="input" placeholder="Guest or Event Name (e.g. Table 04)" />
+      <div class="row-2">
+        <input type="text" id="eventNameInput" class="input" placeholder="Guest / Table Name" />
+        <input type="tel" id="pinInput" class="input" maxlength="4" placeholder="PIN (Optional)" />
+      </div>
 
       <div class="map-row" id="mapKeyRow" style="display: none;">
-        <input type="text" id="mapKeyInput" class="input" placeholder="QR Map ID (e.g. COUPLE-01)" />
+        <input type="text" id="mapKeyInput" class="input" placeholder="QR Map ID (e.g. STAGE-01)" />
         <button type="button" class="gen-key-btn" onclick="generateMapId()">New ID</button>
       </div>
 
       <div class="warn-pill" id="localWarn">
-        Running on localhost. Set your GitHub Pages link in <b>Live URL</b> so Batch/Map QRs open on other phones.
+        Running locally. Set your GitHub Pages link in <b>Live URL</b> so Batch/Map QRs open on guest phones.
       </div>
 
       <div class="info-pill" id="modeHint">
-        Single original photo QR. Direct download on any phone.
+        Single photo QR. Select 2+ photos anytime to auto-create a Batch QR.
       </div>
 
-      <div class="btn-grid">
-        <button type="button" class="btn btn-primary" onclick="pickCamera()">Camera Click</button>
-        <button type="button" class="btn btn-secondary" onclick="pickGallery()">Add Photos</button>
+      <div class="btn-grid-3">
+        <button type="button" class="btn btn-primary" onclick="pickCamera()">Phone Cam</button>
+        <button type="button" class="btn btn-secondary" onclick="pickGallery()">Multi Photos</button>
+        <button type="button" class="btn btn-cam" onclick="openCameraConnectModal()">Sony / OTG</button>
       </div>
 
       <input type="file" id="cameraPicker" class="file-hidden" accept="image/*" capture="environment" />
-      <input type="file" id="galleryPicker" class="file-hidden" accept="image/*" multiple />
+      <input type="file" id="galleryPicker" class="file-hidden" accept="image/*,.jpg,.jpeg,.png,.heic,.webp" multiple />
+      <input type="file" id="otgPicker" class="file-hidden" accept="*/*" multiple />
+
+      <!-- SELECTED QUEUE PREVIEW BEFORE UPLOAD -->
+      <div class="queue-box" id="queueBox">
+        <div class="queue-head">
+          <span id="queueCountText">0 photos selected</span>
+          <button type="button" class="danger-text" onclick="clearQueue()">Clear</button>
+        </div>
+        <div class="queue-strip" id="queueStrip"></div>
+        <div class="btn-grid">
+          <button type="button" class="btn btn-secondary" onclick="pickGallery()">+ Add More</button>
+          <button type="button" class="btn btn-primary" onclick="startQueuedUpload()">Upload & Make QR</button>
+        </div>
+      </div>
 
       <div class="progress-box" id="progressBox">
         <div class="progress-track">
@@ -561,12 +741,18 @@
         </div>
       </div>
 
+      <div class="retry-banner" id="retryBanner">
+        <span id="retryText">2 photo(s) failed to upload</span>
+        <button type="button" class="small-btn btn-qr" onclick="retryFailedFiles()">Retry Failed</button>
+      </div>
+
       <div class="error-banner" id="errorBanner"></div>
     </section>
 
     <section class="card result-card" id="resultCard">
       <div class="preview-box" onclick="openPreview(activePreviewUrl)">
         <img id="resultPreview" class="preview-img" alt="Uploaded Photo" />
+        <span class="badge-chip" id="resultBadge">HD Original</span>
       </div>
 
       <div class="thumb-strip" id="thumbStrip"></div>
@@ -578,14 +764,18 @@
       <p class="scan-text" id="qrCaption">Scan QR code to download original photo</p>
 
       <div class="btn-grid">
+        <button type="button" class="btn btn-primary" onclick="downloadQrPassCard()">Save QR Pass</button>
+        <button type="button" class="btn btn-cam" onclick="shareQrPassCard()">WhatsApp Share</button>
+      </div>
+      <div class="btn-grid">
         <button type="button" class="btn btn-secondary" onclick="copyLink()">Copy Link</button>
-        <a id="downloadLinkBtn" class="btn btn-primary" target="_blank" rel="noopener">Test Link</a>
+        <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Link</a>
       </div>
     </section>
 
     <section class="card" id="savedCard" style="display: none;">
       <div class="list-head">
-        <h3>Saved Photos, Batches & Mapped QRs</h3>
+        <h3>Saved Events, Batches & Map QRs</h3>
         <button type="button" class="danger-text" onclick="deleteAllSaved()">Delete All</button>
       </div>
       <div class="saved-list" id="savedList"></div>
@@ -595,13 +785,43 @@
   <!-- GUEST VIEW -->
   <main class="app" id="guestView" style="display: none;">
     <section class="card" style="text-align: center;">
+      <p id="guestStudioTag" style="font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 4px;"></p>
       <h2 id="guestHeading" style="font-size: 1.2rem;">Loading Photos...</h2>
       <p id="guestSub" style="font-size: 0.82rem; color: var(--muted); margin-top: 4px;">
         Please wait while fetching original photos
       </p>
+
+      <div class="pin-box" id="pinGateBox">
+        <input type="tel" id="guestPinInput" class="input" maxlength="4" placeholder="Enter 4-digit Event PIN" style="text-align: center; font-size: 1rem; letter-spacing: 4px;" />
+        <button type="button" class="btn btn-primary" onclick="unlockGuestGallery()">Unlock Photos</button>
+      </div>
+
+      <div class="guest-bar" id="guestActionBar" style="display: none;">
+        <button type="button" class="btn btn-primary" id="zipDownloadBtn" onclick="downloadAllAsZip()">Download All (ZIP)</button>
+      </div>
+
       <div class="guest-grid" id="guestGrid"></div>
     </section>
   </main>
+
+  <!-- EXTERNAL CAMERA (SONY / DSLR / OTG) MODAL -->
+  <div class="modal-overlay" id="camConnectModal" onclick="if(event.target.id==='camConnectModal') closeCamModal()">
+    <div class="modal-card">
+      <h3>Connect Sony / External Camera</h3>
+      <div class="guide-step">
+        <b>1. USB OTG Cable / SD Card Reader (Fastest):</b><br/>
+        Sony camera ko USB cable (Mass Storage / MTP) ya SD Card Reader se phone me lagayein. Niche <b>Browse Camera / OTG</b> dabakar <b>DCIM &rarr; 100MSDCF</b> folder se multiple JPEG photos select karein.
+      </div>
+      <div class="guide-step">
+        <b>2. Sony Wi-Fi (Creators' App / Imaging Edge):</b><br/>
+        Camera se phone me photos transfer karein, phir <b>Browse Camera / OTG</b> se <b>Pictures / Imaging Edge</b> folder kholkar saari photos ek saath import karein.
+      </div>
+      <div class="btn-grid" style="margin-top: 4px;">
+        <button type="button" class="btn btn-secondary" onclick="closeCamModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="pickOtgCamera()">Browse Camera / OTG</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FULL PREVIEW MODAL -->
   <div class="modal-overlay" id="previewModal" onclick="handleModalClick(event)">
@@ -614,16 +834,25 @@
     const UPLOAD_PRESET = "Snap_qr";
     const PARALLEL_UPLOADS = 3;
 
-    let currentMode = "single"; // 'single' | 'album' | 'map'
+    let currentMode = "single";
+    let selectedQueue = [];
+    let queueBlobUrls = [];
+    let failedFilesCache = [];
+    let activeRecord = null;
     let activeShareUrl = "";
     let activePreviewUrl = "";
+    let guestPayload = null;
+
+    let studioBrand = localStorage.getItem("snapqr_studio_name") || "SnapQR Studio";
     let publicBaseUrl = localStorage.getItem("snapqr_public_url") || "";
-    let savedRecords = JSON.parse(localStorage.getItem("snapqr_records_v5") || "[]");
+    let savedRecords = JSON.parse(localStorage.getItem("snapqr_records_v6") || "[]");
 
     const cameraPicker = document.getElementById("cameraPicker");
     const galleryPicker = document.getElementById("galleryPicker");
+    const otgPicker = document.getElementById("otgPicker");
 
     window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("studioHeaderTitle").textContent = studioBrand;
       const hash = window.location.hash;
       if (hash.startsWith("#b=") || hash.startsWith("#m=")) {
         initGuestGallery();
@@ -636,6 +865,15 @@
     function checkHostWarning() {
       const isLocal = window.location.hostname === "localhost" || window.location.protocol === "file:";
       document.getElementById("localWarn").style.display = isLocal && !publicBaseUrl ? "block" : "none";
+    }
+
+    function setStudioBranding() {
+      const entered = prompt("Enter your Photography Studio / Brand Name:", studioBrand);
+      if (entered && entered.trim()) {
+        studioBrand = entered.trim();
+        localStorage.setItem("snapqr_studio_name", studioBrand);
+        document.getElementById("studioHeaderTitle").textContent = studioBrand;
+      }
     }
 
     function setPublicUrl() {
@@ -668,10 +906,10 @@
 
       if (mode === "single") {
         mapRow.style.display = "none";
-        hint.textContent = "Single original photo QR. Direct download on any phone.";
+        hint.textContent = "Single photo QR. Select 2+ photos anytime to auto-create a Batch QR.";
       } else if (mode === "album") {
         mapRow.style.display = "none";
-        hint.textContent = "Select multiple photos to create one Batch QR gallery in original quality.";
+        hint.textContent = "Batch QR: Select multiple photos from Gallery or Sony Camera to make 1 shared QR.";
       } else {
         mapRow.style.display = "flex";
         if (!document.getElementById("mapKeyInput").value.trim()) {
@@ -707,26 +945,113 @@
     function pickGallery() {
       clearError();
       galleryPicker.value = "";
-      if (currentMode === "album" || currentMode === "map") {
-        galleryPicker.setAttribute("multiple", "multiple");
-      } else {
-        galleryPicker.removeAttribute("multiple");
-      }
+      galleryPicker.setAttribute("multiple", "multiple");
       galleryPicker.click();
     }
 
-    cameraPicker.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []);
-      if (files.length) runBatch(files);
-    });
+    function openCameraConnectModal() {
+      clearError();
+      document.getElementById("camConnectModal").classList.add("show");
+    }
 
-    galleryPicker.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      runBatch(currentMode === "single" ? [files[0]] : files);
-    });
+    function closeCamModal() {
+      document.getElementById("camConnectModal").classList.remove("show");
+    }
 
-    // Real-time byte progress upload using XMLHttpRequest
+    function pickOtgCamera() {
+      closeCamModal();
+      otgPicker.value = "";
+      otgPicker.setAttribute("multiple", "multiple");
+      otgPicker.click();
+    }
+
+    function handleIncomingFiles(fileList) {
+      const incoming = Array.from(fileList || []).filter((f) =>
+        f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)
+      );
+      if (!incoming.length) {
+        showError("Valid JPG/PNG/HEIC photos select karein (Sony camera me Quality: JPEG ya RAW+JPEG rakhein).");
+        return;
+      }
+
+      if (currentMode === "single" && (selectedQueue.length + incoming.length) > 1) {
+        setMode("album");
+      }
+
+      if (currentMode === "single" && selectedQueue.length === 0 && incoming.length === 1) {
+        runBatch(incoming);
+        return;
+      }
+
+      selectedQueue.push(...incoming);
+      renderQueue();
+    }
+
+    function cleanupQueueUrls() {
+      queueBlobUrls.forEach((u) => URL.revokeObjectURL(u));
+      queueBlobUrls = [];
+    }
+
+    function renderQueue() {
+      cleanupQueueUrls();
+      const box = document.getElementById("queueBox");
+      const strip = document.getElementById("queueStrip");
+      const countText = document.getElementById("queueCountText");
+
+      if (!selectedQueue.length) {
+        box.style.display = "none";
+        strip.innerHTML = "";
+        return;
+      }
+
+      box.style.display = "block";
+      const totalMB = (selectedQueue.reduce((s, f) => s + f.size, 0) / (1024 * 1024)).toFixed(1);
+      countText.textContent = `${selectedQueue.length} photo(s) ready (${totalMB} MB)`;
+
+      strip.innerHTML = selectedQueue
+        .map((file, idx) => {
+          const blobUrl = URL.createObjectURL(file);
+          queueBlobUrls.push(blobUrl);
+          return `
+            <div class="q-item">
+              <img src="${blobUrl}" alt="Selected ${idx + 1}" />
+              <button type="button" class="q-del" onclick="removeFromQueue(${idx})">&times;</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function removeFromQueue(idx) {
+      selectedQueue.splice(idx, 1);
+      renderQueue();
+    }
+
+    function clearQueue() {
+      selectedQueue = [];
+      renderQueue();
+    }
+
+    function startQueuedUpload() {
+      if (!selectedQueue.length) return;
+      const filesToUpload = [...selectedQueue];
+      selectedQueue = [];
+      renderQueue();
+      runBatch(filesToUpload);
+    }
+
+    function retryFailedFiles() {
+      if (!failedFilesCache.length) return;
+      const retryList = [...failedFilesCache];
+      failedFilesCache = [];
+      document.getElementById("retryBanner").style.display = "none";
+      runBatch(retryList);
+    }
+
+    cameraPicker.addEventListener("change", (e) => handleIncomingFiles(e.target.files));
+    galleryPicker.addEventListener("change", (e) => handleIncomingFiles(e.target.files));
+    otgPicker.addEventListener("change", (e) => handleIncomingFiles(e.target.files));
+
     function uploadFileXHR(file, extraTags, onBytesProgress) {
       return new Promise((resolve, reject) => {
         const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
@@ -764,6 +1089,9 @@
 
     async function runBatch(files) {
       clearError();
+      failedFilesCache = [];
+      document.getElementById("retryBanner").style.display = "none";
+
       const box = document.getElementById("progressBox");
       const fill = document.getElementById("progressFill");
       const statusEl = document.getElementById("progressStatus");
@@ -781,6 +1109,7 @@
       let completedCount = 0;
       let nextIdx = 0;
       const results = new Array(totalFiles);
+      const failedList = [];
       let lastErr = "";
 
       let mapKey = "";
@@ -814,6 +1143,7 @@
             results[i] = res;
           } catch (err) {
             lastErr = err.message || "Upload error";
+            failedList.push(files[i]);
           } finally {
             completedCount++;
             updateOverallProgress();
@@ -824,6 +1154,12 @@
       const workers = Array.from({ length: Math.min(PARALLEL_UPLOADS, totalFiles) }, () => worker());
       await Promise.all(workers);
 
+      if (failedList.length) {
+        failedFilesCache = failedList;
+        document.getElementById("retryText").textContent = `${failedList.length} photo(s) failed`;
+        document.getElementById("retryBanner").style.display = "flex";
+      }
+
       const okItems = results.filter(Boolean);
       if (!okItems.length) {
         statusEl.textContent = "Upload failed";
@@ -833,26 +1169,29 @@
 
       fill.style.width = "100%";
       pctEl.textContent = "100%";
-      statusEl.textContent = `Uploaded ${okItems.length} photo(s)!`;
+      statusEl.textContent = `Uploaded ${okItems.length}/${totalFiles} photo(s)!`;
 
       const fileIds = okItems.map((item) => `${item.public_id}.${item.format}`);
       const thumbs = okItems.map((item) => item.secure_url.replace("/upload/", "/upload/w_450,q_auto/"));
       const customName = document.getElementById("eventNameInput").value.trim();
+      const pinCode = document.getElementById("pinInput").value.trim().replace(/\D/g, "").slice(0, 4);
       const baseOrigin = getEffectiveBaseUrl();
 
-      // MODE 3: DYNAMIC MAP QR (Uses Cloudinary Tag List — QR URL never changes even if more photos added later!)
+      // MODE 3: DYNAMIC MAP QR
       if (currentMode === "map") {
         const existingIdx = savedRecords.findIndex((r) => r.type === "map" && r.mapKey === mapKey);
         const mergedIds = existingIdx !== -1 ? [...savedRecords[existingIdx].fileIds, ...fileIds] : fileIds;
         const mergedThumbs = existingIdx !== -1 ? [...savedRecords[existingIdx].thumbs, ...thumbs] : thumbs;
 
-        const mapMeta = encodeCompact({ c: CLOUD_NAME, k: mapKey, t: customName || mapKey });
-        const shareUrl = `${baseOrigin}#m=${mapMeta}`;
+        const mapObj = { c: CLOUD_NAME, k: mapKey, t: customName || mapKey, s: studioBrand };
+        if (pinCode) mapObj.p = pinCode;
+        const shareUrl = `${baseOrigin}#m=${encodeCompact(mapObj)}`;
 
         const mapRecord = {
           id: existingIdx !== -1 ? savedRecords[existingIdx].id : Date.now(),
           type: "map",
           mapKey,
+          pin: pinCode,
           title: customName ? `${customName} (${mapKey})` : `Map QR: ${mapKey}`,
           count: mergedIds.length,
           fileIds: mergedIds,
@@ -871,20 +1210,22 @@
       }
 
       // MODE 1 & 2: SINGLE OR BATCH QR
-      const isBatch = okItems.length > 1 || currentMode === "album";
+      const isBatch = okItems.length > 1 || currentMode === "album" || Boolean(pinCode);
       const title = customName || (isBatch ? `Batch (${okItems.length} Photos)` : (files[0].name || "Original Photo"));
 
       let shareUrl = "";
       if (!isBatch) {
         shareUrl = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/fl_attachment/${fileIds[0]}`;
       } else {
-        const batchMeta = encodeCompact({ c: CLOUD_NAME, t: title, f: fileIds });
-        shareUrl = `${baseOrigin}#b=${batchMeta}`;
+        const batchObj = { c: CLOUD_NAME, t: title, f: fileIds, s: studioBrand };
+        if (pinCode) batchObj.p = pinCode;
+        shareUrl = `${baseOrigin}#b=${encodeCompact(batchObj)}`;
       }
 
       const record = {
         id: Date.now() + Math.floor(Math.random() * 1000),
         type: isBatch ? "album" : "single",
+        pin: pinCode,
         title,
         count: okItems.length,
         fileIds,
@@ -917,12 +1258,14 @@
     }
 
     function renderQRResult(record) {
+      activeRecord = record;
       activeShareUrl = record.shareUrl;
       activePreviewUrl = record.previewUrl;
 
       const card = document.getElementById("resultCard");
       card.style.display = "flex";
       document.getElementById("resultPreview").src = record.thumbs[0] || record.previewUrl;
+      document.getElementById("resultBadge").textContent = record.pin ? `PIN: ${record.pin}` : "HD Original";
 
       const strip = document.getElementById("thumbStrip");
       strip.innerHTML = (record.thumbs || [])
@@ -935,9 +1278,9 @@
         .join("");
 
       if (record.type === "map") {
-        document.getElementById("qrCaption").textContent = `Dynamic Map ID: ${record.mapKey} • ${record.count} Photo(s) Linked`;
+        document.getElementById("qrCaption").textContent = `Map ID: ${record.mapKey} • ${record.count} Photo(s)${record.pin ? " • PIN: " + record.pin : ""}`;
       } else if (record.count > 1) {
-        document.getElementById("qrCaption").textContent = `${record.title} • Batch of ${record.count} Original Photos`;
+        document.getElementById("qrCaption").textContent = `${record.title} • ${record.count} Original Photos${record.pin ? " • PIN: " + record.pin : ""}`;
       } else {
         document.getElementById("qrCaption").textContent = `${record.title} • Original HD Photo`;
       }
@@ -946,16 +1289,106 @@
 
       const qrContainer = document.getElementById("qrCodeBox");
       qrContainer.innerHTML = "";
-      new QRCode(qrContainer, {
-        text: record.shareUrl,
-        width: 204,
-        height: 204,
-        colorDark: "#000000",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.L
-      });
+      try {
+        new QRCode(qrContainer, {
+          text: record.shareUrl,
+          width: 210,
+          height: 210,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      } catch (e) {
+        showError("Too many photos for static Batch QR! Use 'Map QR' mode for 25+ photos.");
+      }
 
       card.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Generate Branded Printable / Shareable QR Card Canvas
+    function buildQrPassCanvas() {
+      const qrCanvas = document.querySelector("#qrCodeBox canvas");
+      if (!qrCanvas || !activeRecord) return null;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 940;
+      const ctx = canvas.getContext("2d");
+
+      // Background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 720, 940);
+
+      // Top Header Banner
+      ctx.fillStyle = "#1c1c1e";
+      ctx.fillRect(0, 0, 720, 140);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(studioBrand, 360, 68);
+
+      ctx.fillStyle = "#a1a1a6";
+      ctx.font = "22px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("INSTANT ORIGINAL PHOTO ACCESS", 360, 108);
+
+      // Event Title
+      ctx.fillStyle = "#1c1c1e";
+      ctx.font = "bold 34px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(activeRecord.title.slice(0, 28), 360, 215);
+
+      // QR Frame
+      ctx.strokeStyle = "#e5e5ea";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(145, 255, 430, 430);
+      ctx.drawImage(qrCanvas, 170, 280, 380, 380);
+
+      // Instructions & PIN
+      ctx.fillStyle = "#0071e3";
+      ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("Scan QR with Phone Camera", 360, 750);
+
+      ctx.fillStyle = "#6e6e73";
+      ctx.font = "22px -apple-system, BlinkMacSystemFont, sans-serif";
+      const subLine = activeRecord.pin
+        ? `${activeRecord.count} Original Photo(s) • PIN: ${activeRecord.pin}`
+        : `${activeRecord.count} Original Uncompressed Photo(s)`;
+      ctx.fillText(subLine, 360, 795);
+
+      ctx.fillStyle = "#8e8e93";
+      ctx.font = "18px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("Powered by SnapQR Studio", 360, 895);
+
+      return canvas;
+    }
+
+    function downloadQrPassCard() {
+      const canvas = buildQrPassCanvas();
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = `${(activeRecord.title || "SnapQR").replace(/\s+/g, "_")}_QR_Pass.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    async function shareQrPassCard() {
+      const canvas = buildQrPassCanvas();
+      if (!canvas) return;
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], "SnapQR_Pass.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: activeRecord.title,
+              text: `${studioBrand} - Scan QR to download original HD photos: ${activeShareUrl}`,
+              files: [file]
+            });
+            return;
+          } catch (e) {}
+        }
+        const waText = encodeURIComponent(`${studioBrand} — Download Original HD Photos:\n${activeShareUrl}`);
+        window.open(`https://wa.me/?text=${waText}`, "_blank");
+      }, "image/png");
     }
 
     function switchPreview(origUrl) {
@@ -984,7 +1417,7 @@
     }
 
     function persistRecords() {
-      localStorage.setItem("snapqr_records_v5", JSON.stringify(savedRecords));
+      localStorage.setItem("snapqr_records_v6", JSON.stringify(savedRecords));
     }
 
     function renderSaved() {
@@ -1005,7 +1438,7 @@
               <img src="${rec.thumbs[0]}" class="saved-thumb" alt="Photo" />
               <div class="saved-info">
                 <div class="saved-title">${rec.title}</div>
-                <div class="saved-sub">${rec.count} Photo(s) • ${rec.time}</div>
+                <div class="saved-sub">${rec.count} Photo(s)${rec.pin ? " • PIN " + rec.pin : ""} • ${rec.time}</div>
               </div>
             </div>
             <div class="saved-btns">
@@ -1032,10 +1465,11 @@
     function deleteAllSaved() {
       if (!confirm("Delete all saved items?")) return;
       savedRecords = [];
-      localStorage.removeItem("snapqr_records_v5");
+      localStorage.removeItem("snapqr_records_v6");
       renderSaved();
     }
 
+    // ================= GUEST VIEW =================
     async function initGuestGallery() {
       document.getElementById("studioView").style.display = "none";
       document.getElementById("guestView").style.display = "flex";
@@ -1044,7 +1478,7 @@
       try {
         if (hash.startsWith("#b=")) {
           const parsed = decodeCompact(hash.replace("#b=", ""));
-          renderGuestTiles(parsed.c, parsed.t || "Event Photos", parsed.f);
+          guestPayload = { cloud: parsed.c, title: parsed.t || "Event Photos", fileIds: parsed.f, pin: parsed.p || "", studio: parsed.s || "" };
         } else if (hash.startsWith("#m=")) {
           const meta = decodeCompact(hash.replace("#m=", ""));
           document.getElementById("guestHeading").textContent = meta.t || meta.k;
@@ -1055,7 +1489,19 @@
           if (!res.ok) throw new Error("Resource list disabled or empty");
           const listData = await res.json();
           const fileIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
-          renderGuestTiles(meta.c, meta.t || meta.k, fileIds);
+          guestPayload = { cloud: meta.c, title: meta.t || meta.k, fileIds, pin: meta.p || "", studio: meta.s || "" };
+        }
+
+        if (guestPayload.studio) {
+          document.getElementById("guestStudioTag").textContent = guestPayload.studio.toUpperCase();
+        }
+        document.getElementById("guestHeading").textContent = guestPayload.title;
+
+        if (guestPayload.pin) {
+          document.getElementById("guestSub").textContent = "This gallery is PIN protected";
+          document.getElementById("pinGateBox").style.display = "flex";
+        } else {
+          renderGuestTiles();
         }
       } catch (err) {
         document.getElementById("guestHeading").textContent = "Photos Not Found";
@@ -1064,23 +1510,89 @@
       }
     }
 
-    function renderGuestTiles(cloud, title, fileIds) {
-      document.getElementById("guestHeading").textContent = title;
+    function unlockGuestGallery() {
+      const entered = document.getElementById("guestPinInput").value.trim();
+      if (entered === guestPayload.pin) {
+        document.getElementById("pinGateBox").style.display = "none";
+        renderGuestTiles();
+      } else {
+        alert("Wrong PIN. Please ask the photographer.");
+      }
+    }
+
+    function renderGuestTiles() {
+      const { cloud, fileIds } = guestPayload;
       document.getElementById("guestSub").textContent = `${fileIds.length} original HD photo(s) ready`;
+      if (fileIds.length > 1) {
+        document.getElementById("guestActionBar").style.display = "flex";
+      }
 
       document.getElementById("guestGrid").innerHTML = fileIds
-        .map((fileId) => {
+        .map((fileId, idx) => {
           const origUrl = `https://res.cloudinary.com/${cloud}/image/upload/${fileId}`;
           const thumbUrl = `https://res.cloudinary.com/${cloud}/image/upload/w_500,q_auto/${fileId}`;
-          const dlUrl = `https://res.cloudinary.com/${cloud}/image/upload/fl_attachment/${fileId}`;
           return `
             <div class="guest-tile">
-              <img src="${thumbUrl}" alt="Photo" loading="lazy" onclick="openPreview('${origUrl}')" />
-              <a href="${dlUrl}" class="guest-dl" download>Download Original</a>
+              <img src="${thumbUrl}" alt="Photo ${idx + 1}" loading="lazy" onclick="openPreview('${origUrl}')" />
+              <button type="button" class="guest-dl" onclick="forceDownloadSingle('${origUrl}', '${fileId}')">Download Original</button>
             </div>
           `;
         })
         .join("");
+    }
+
+    async function forceDownloadSingle(url, filename) {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = filename.split("/").pop();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      } catch (e) {
+        window.open(url, "_blank");
+      }
+    }
+
+    async function downloadAllAsZip() {
+      if (!guestPayload || !guestPayload.fileIds.length) return;
+      const btn = document.getElementById("zipDownloadBtn");
+      btn.disabled = true;
+
+      try {
+        const zip = new JSZip();
+        const folder = zip.folder(guestPayload.title.replace(/[^a-z0-9]/gi, "_") || "Event_Photos");
+
+        for (let i = 0; i < guestPayload.fileIds.length; i++) {
+          const fileId = guestPayload.fileIds[i];
+          btn.textContent = `Packing ${i + 1}/${guestPayload.fileIds.length}...`;
+          const origUrl = `https://res.cloudinary.com/${guestPayload.cloud}/image/upload/${fileId}`;
+          const res = await fetch(origUrl);
+          const blob = await res.blob();
+          const cleanName = `Photo_${String(i + 1).padStart(2, "0")}_${fileId.split("/").pop()}`;
+          folder.file(cleanName, blob);
+        }
+
+        btn.textContent = "Creating ZIP...";
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        const zipUrl = URL.createObjectURL(zipBlob);
+        const a = document.createElement("a");
+        a.href = zipUrl;
+        a.download = `${guestPayload.title.replace(/\s+/g, "_")}_Original_HD.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(zipUrl), 4000);
+      } catch (err) {
+        alert("ZIP download failed on this browser. Please download photos individually.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Download All (ZIP)";
+      }
     }
   </script>
 </body>
