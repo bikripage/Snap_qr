@@ -352,6 +352,12 @@
       border: 1px solid rgba(52, 199, 89, 0.28);
     }
 
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(255, 59, 48, 0.22);
+    }
+
     .file-hidden {
       position: absolute;
       width: 1px;
@@ -411,9 +417,9 @@
       height: 18px;
       border-radius: 50%;
       border: none;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       color: #fff;
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1;
       cursor: pointer;
     }
@@ -517,17 +523,21 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding-bottom: 4px;
     }
 
     .thumb-strip img {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 9px;
       object-fit: cover;
-      border: 1px solid var(--border);
+      border: 2px solid transparent;
       flex-shrink: 0;
       cursor: pointer;
+    }
+
+    .thumb-strip img.selected-thumb {
+      border-color: var(--accent);
     }
 
     .qr-box {
@@ -825,7 +835,6 @@
         <p>Print Once • Update Photos Anytime</p>
       </div>
       <span class="cloud-pill" id="cloudStatusPill">Live Map Ready</span>
-    </section>
     </header>
 
     <section class="card">
@@ -908,6 +917,11 @@
 
       <div class="thumb-strip" id="thumbStrip"></div>
 
+      <div class="btn-grid" id="photoRemoveRow" style="display: none;">
+        <button type="button" class="btn btn-danger-soft" onclick="removeSelectedPhotoFromRecord()">Remove Selected Photo</button>
+        <button type="button" class="btn btn-cam" onclick="addMoreToActiveMap()">+ Add Photos Here</button>
+      </div>
+
       <div class="qr-box">
         <div id="qrCodeBox"></div>
       </div>
@@ -920,14 +934,13 @@
       </div>
 
       <div class="btn-grid">
-        <button type="button" class="btn btn-cam" id="addMoreActiveBtn" onclick="addMoreToActiveMap()">+ Add Photos Here</button>
         <button type="button" class="btn btn-primary" onclick="downloadQrPassCard()">Save QR Pass</button>
+        <button type="button" class="btn btn-cam" onclick="shareQrPassCard()">WhatsApp Share</button>
       </div>
       <div class="btn-grid">
-        <button type="button" class="btn btn-secondary" onclick="shareQrPassCard()">WhatsApp Share</button>
         <button type="button" class="btn btn-secondary" onclick="copyLink()">Copy Link</button>
+        <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Guest Link</a>
       </div>
-      <a id="downloadLinkBtn" class="btn btn-secondary" target="_blank" rel="noopener">Open Guest Link</a>
     </section>
 
     <section class="card" id="savedCard" style="display: none;">
@@ -1028,6 +1041,7 @@
     let queueBlobUrls = [];
     let failedFilesCache = [];
     let activeRecord = null;
+    let activeThumbIndex = 0;
     let activeShareUrl = "";
     let activePreviewUrl = "";
     let guestPayload = null;
@@ -1055,7 +1069,6 @@
       }
     });
 
-    // Quick helper to select an existing Map QR and immediately add more photos to it
     function prepareAddMoreToMap(mapKey, existingTitle = "") {
       setMode("map");
       document.getElementById("mapKeyInput").value = String(mapKey || "").toUpperCase();
@@ -1071,10 +1084,47 @@
       if (activeRecord.type === "map" && activeRecord.mapKey) {
         prepareAddMoreToMap(activeRecord.mapKey, activeRecord.rawTitle || "");
       } else {
-        // Convert or continue on a generated Map ID
         const key = `MAP-${String(activeRecord.id).slice(-5).toUpperCase()}`;
         prepareAddMoreToMap(key, activeRecord.title || "");
       }
+    }
+
+    async function removeSelectedPhotoFromRecord() {
+      if (!activeRecord || !Array.isArray(activeRecord.fileIds) || !activeRecord.fileIds.length) return;
+      if (activeRecord.fileIds.length <= 1) {
+        if (!confirm("Yeh last photo hai. Ise hatane par poora record delete ho jaayega. Continue?")) return;
+        await deleteRecord(activeRecord.id);
+        return;
+      }
+
+      const idxToRemove = Math.max(0, Math.min(activeThumbIndex, activeRecord.fileIds.length - 1));
+      if (!confirm(`Photo #${idxToRemove + 1} is gallery se hata dein?`)) return;
+
+      activeRecord.fileIds.splice(idxToRemove, 1);
+      if (Array.isArray(activeRecord.thumbs) && activeRecord.thumbs.length > idxToRemove) {
+        activeRecord.thumbs.splice(idxToRemove, 1);
+      }
+
+      activeRecord.count = activeRecord.fileIds.length;
+      const lastId = activeRecord.fileIds[activeRecord.fileIds.length - 1];
+      activeRecord.previewUrl = `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${lastId}`;
+      activeRecord.shareUrl = buildRecordShareUrl(activeRecord);
+      activeThumbIndex = Math.max(0, idxToRemove - 1);
+
+      const savedIdx = savedRecords.findIndex((r) => r.id === activeRecord.id);
+      if (savedIdx !== -1) {
+        savedRecords[savedIdx] = { ...activeRecord };
+        persistRecords();
+        renderSaved();
+      }
+
+      renderQRResult(activeRecord);
+
+      await syncGalleryToFirebase(getFirestoreDocIdForRecord(activeRecord), {
+        status: "active",
+        fileIds: activeRecord.fileIds,
+        record: activeRecord
+      });
     }
 
     function bindStrict4DigitLock(inputEl) {
@@ -1510,7 +1560,7 @@
           return `
             <div class="q-item">
               <img src="${blobUrl}" alt="Selected ${idx + 1}" />
-              <button type="button" class="q-del" onclick="removeFromQueue(${idx})">&times;</button>
+              <button type="button" class="q-del" onclick="removeFromQueue(${idx})" title="Remove photo">&times;</button>
             </div>
           `;
         })
@@ -1689,7 +1739,6 @@
       const ownerUid = (typeof auth !== "undefined" && auth.currentUser) ? auth.currentUser.uid : null;
 
       if (currentMode === "map") {
-        // Fetch existing cloud record first so older photos are NEVER lost when adding more later
         const existingCloudDoc = await fetchGalleryFromFirebase(`map_${mapKey}`);
         const existingIdx = savedRecords.findIndex((r) => r.type === "map" && r.mapKey === mapKey);
         const existingLocal = existingIdx !== -1 ? savedRecords[existingIdx] : null;
@@ -1806,6 +1855,7 @@
 
     function renderQRResult(record) {
       activeRecord = record;
+      activeThumbIndex = 0;
       activeShareUrl = record.shareUrl;
       activePreviewUrl = record.previewUrl;
 
@@ -1818,14 +1868,18 @@
         : "PIN Lock: OFF (Public Access)";
 
       const strip = document.getElementById("thumbStrip");
-      strip.innerHTML = (record.thumbs || [])
+      const thumbsArr = record.thumbs || [];
+      strip.innerHTML = thumbsArr
         .map((src, idx) => {
           const origUrl = record.fileIds && record.fileIds[idx]
             ? `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/q_auto:good,f_auto/${record.fileIds[idx]}`
             : src;
-          return `<img src="${src}" alt="Thumb ${idx + 1}" onclick="switchPreview('${origUrl}')" />`;
+          return `<img src="${src}" alt="Thumb ${idx + 1}" class="${idx === 0 ? "selected-thumb" : ""}" onclick="switchPreview('${origUrl}', ${idx})" />`;
         })
         .join("");
+
+      const removeRow = document.getElementById("photoRemoveRow");
+      removeRow.style.display = (record.fileIds && record.fileIds.length > 0) ? "grid" : "none";
 
       if (record.type === "map") {
         document.getElementById("qrCaption").textContent = `Permanent Map ID: ${record.mapKey} • ${record.count} Photo(s)${record.pin ? " • PIN: " + record.pin : ""}`;
@@ -1935,9 +1989,13 @@
       }, "image/png");
     }
 
-    function switchPreview(origUrl) {
+    function switchPreview(origUrl, idx = 0) {
+      activeThumbIndex = idx;
       activePreviewUrl = origUrl;
       document.getElementById("resultPreview").src = origUrl;
+      document.querySelectorAll("#thumbStrip img").forEach((img, i) => {
+        img.classList.toggle("selected-thumb", i === idx);
+      });
     }
 
     function openPreview(url) {
@@ -2076,19 +2134,18 @@
           }
 
           let fileIds = [];
-          if (cloudDoc && Array.isArray(cloudDoc.fileIds) && cloudDoc.fileIds.length) {
+          if (cloudDoc && Array.isArray(cloudDoc.fileIds)) {
             fileIds = [...cloudDoc.fileIds];
+          } else {
+            try {
+              const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json`;
+              const res = await fetch(tagUrl);
+              if (res.ok) {
+                const listData = await res.json();
+                fileIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
+              }
+            } catch (e) {}
           }
-
-          try {
-            const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json`;
-            const res = await fetch(tagUrl);
-            if (res.ok) {
-              const listData = await res.json();
-              const tagIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
-              fileIds = Array.from(new Set([...fileIds, ...tagIds]));
-            }
-          } catch (e) {}
 
           if (!fileIds.length) throw new Error("No photos found in tag or cloud");
 
