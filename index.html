@@ -6,6 +6,32 @@
   <title>SnapQR Studio Pro — Event Photo & Dynamic QR</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- Firebase SDKs (Extracted & Integrated) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWquftO39vqj83ZtYqtF_sDfkHVNpjd3k",
+      authDomain: "bikripage-3aba6.firebaseapp.com",
+      projectId: "bikripage-3aba6",
+      storageBucket: "bikripage-3aba6.firebasestorage.app",
+      messagingSenderId: "900882116436",
+      appId: "1:900882116436:web:8a521d0308347ddcccdc92",
+      measurementId: "G-ZP8L3S5R66"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    const storage = firebase.storage();
+  </script>
+
   <style>
     :root {
       --bg: #f2f2f7;
@@ -75,6 +101,16 @@
       font-size: 0.76rem;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .cloud-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
     }
 
     .card {
@@ -242,7 +278,6 @@
       pointer-events: none;
     }
 
-    /* Selected Queue */
     .queue-box {
       display: none;
       margin-top: 12px;
@@ -301,7 +336,6 @@
       cursor: pointer;
     }
 
-    /* Progress */
     .progress-box {
       display: none;
       width: 100%;
@@ -360,7 +394,6 @@
       word-break: break-word;
     }
 
-    /* Result Card */
     .result-card {
       display: none;
       flex-direction: column;
@@ -591,7 +624,6 @@
       cursor: pointer;
     }
 
-    /* Guest View */
     .guest-bar {
       display: flex;
       gap: 8px;
@@ -649,6 +681,7 @@
         <h1 id="studioHeaderTitle">SnapQR Studio</h1>
         <p>Original HD Photo & Dynamic QR</p>
       </div>
+      <span class="cloud-pill" id="cloudStatusPill">Firebase Ready</span>
     </header>
 
     <section class="card">
@@ -682,7 +715,6 @@
       <input type="file" id="galleryPicker" class="file-hidden" accept="image/*,.jpg,.jpeg,.png,.heic,.webp" multiple />
       <input type="file" id="otgPicker" class="file-hidden" accept="*/*" multiple />
 
-      <!-- SELECTED QUEUE PREVIEW BEFORE UPLOAD -->
       <div class="queue-box" id="queueBox">
         <div class="queue-head">
           <span id="queueCountText">0 photos selected</span>
@@ -797,6 +829,7 @@
     const CLOUD_NAME = "wmqfqjnb";
     const UPLOAD_PRESET = "Snap_qr";
     const PARALLEL_UPLOADS = 3;
+    const FIRESTORE_COLLECTION = "snapqr_galleries";
 
     let currentMode = "single";
     let selectedQueue = [];
@@ -814,15 +847,68 @@
     const galleryPicker = document.getElementById("galleryPicker");
     const otgPicker = document.getElementById("otgPicker");
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("studioHeaderTitle").textContent = studioBrand;
       const hash = window.location.hash;
       if (hash.startsWith("#b=") || hash.startsWith("#m=")) {
         initGuestGallery();
       } else {
         renderSaved();
+        await syncUserRecordsFromFirebase();
       }
     });
+
+    // Smart Firebase Sync (non-blocking fallback to localStorage)
+    async function syncGalleryToFirebase(docId, payload) {
+      if (typeof db === "undefined") return;
+      try {
+        await db.collection(FIRESTORE_COLLECTION).doc(docId).set({
+          ...payload,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        const pill = document.getElementById("cloudStatusPill");
+        if (pill) pill.textContent = "Cloud Synced";
+      } catch (e) {
+        console.log("Firestore gallery sync skipped:", e.message || e);
+      }
+    }
+
+    async function fetchGalleryFromFirebase(docId) {
+      if (typeof db === "undefined") return null;
+      try {
+        const snap = await db.collection(FIRESTORE_COLLECTION).doc(docId).get();
+        return snap.exists ? snap.data() : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function syncUserRecordsFromFirebase() {
+      if (typeof auth === "undefined" || typeof db === "undefined") return;
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) return;
+        try {
+          const snap = await db.collection(FIRESTORE_COLLECTION)
+            .where("ownerUid", "==", user.uid)
+            .limit(20)
+            .get();
+          if (!snap.empty) {
+            const cloudItems = [];
+            snap.forEach((doc) => {
+              const d = doc.data();
+              if (d.record) cloudItems.push(d.record);
+            });
+            if (cloudItems.length) {
+              const mapById = new Map();
+              [...cloudItems, ...savedRecords].forEach((r) => mapById.set(r.id, r));
+              savedRecords = Array.from(mapById.values()).slice(0, 30);
+              persistRecords();
+              renderSaved();
+            }
+          }
+        } catch (e) {}
+      });
+    }
 
     function getEffectiveBaseUrl() {
       return window.location.href.split("#")[0];
@@ -1109,6 +1195,7 @@
       const customName = document.getElementById("eventNameInput").value.trim();
       const pinCode = document.getElementById("pinInput").value.trim().replace(/\D/g, "").slice(0, 4);
       const baseOrigin = getEffectiveBaseUrl();
+      const ownerUid = (typeof auth !== "undefined" && auth.currentUser) ? auth.currentUser.uid : null;
 
       // MODE 3: DYNAMIC MAP QR
       if (currentMode === "map") {
@@ -1139,6 +1226,17 @@
         persistRecords();
         renderSaved();
         renderQRResult(mapRecord);
+
+        syncGalleryToFirebase(`map_${mapKey}`, {
+          cloud: CLOUD_NAME,
+          mapKey,
+          title: customName || mapKey,
+          studio: studioBrand,
+          pin: pinCode || "",
+          fileIds: mergedIds,
+          ownerUid,
+          record: mapRecord
+        });
         return;
       }
 
@@ -1172,6 +1270,18 @@
       persistRecords();
       renderSaved();
       renderQRResult(record);
+
+      if (isBatch) {
+        syncGalleryToFirebase(`batch_${record.id}`, {
+          cloud: CLOUD_NAME,
+          title,
+          studio: studioBrand,
+          pin: pinCode || "",
+          fileIds,
+          ownerUid,
+          record
+        });
+      }
     }
 
     function encodeCompact(obj) {
@@ -1396,7 +1506,7 @@
       renderSaved();
     }
 
-    // ================= GUEST VIEW =================
+    // ================= GUEST VIEW (CLOUDINARY + FIREBASE SMART FALLBACK) =================
     async function initGuestGallery() {
       document.getElementById("studioView").style.display = "none";
       document.getElementById("guestView").style.display = "flex";
@@ -1405,18 +1515,44 @@
       try {
         if (hash.startsWith("#b=")) {
           const parsed = decodeCompact(hash.replace("#b=", ""));
-          guestPayload = { cloud: parsed.c, title: parsed.t || "Event Photos", fileIds: parsed.f, pin: parsed.p || "", studio: parsed.s || "" };
+          guestPayload = {
+            cloud: parsed.c,
+            title: parsed.t || "Event Photos",
+            fileIds: parsed.f || [],
+            pin: parsed.p || "",
+            studio: parsed.s || ""
+          };
         } else if (hash.startsWith("#m=")) {
           const meta = decodeCompact(hash.replace("#m=", ""));
           document.getElementById("guestHeading").textContent = meta.t || meta.k;
           document.getElementById("guestSub").textContent = "Fetching mapped photos...";
 
-          const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json`;
-          const res = await fetch(tagUrl);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const listData = await res.json();
-          const fileIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
-          guestPayload = { cloud: meta.c, title: meta.t || meta.k, fileIds, pin: meta.p || "", studio: meta.s || "" };
+          let fileIds = [];
+          try {
+            const tagUrl = `https://res.cloudinary.com/${meta.c}/image/list/snapqr_${meta.k}.json`;
+            const res = await fetch(tagUrl);
+            if (res.ok) {
+              const listData = await res.json();
+              fileIds = (listData.resources || []).map((r) => `${r.public_id}.${r.format}`);
+            }
+          } catch (e) {}
+
+          if (!fileIds.length) {
+            const cloudDoc = await fetchGalleryFromFirebase(`map_${meta.k}`);
+            if (cloudDoc && Array.isArray(cloudDoc.fileIds) && cloudDoc.fileIds.length) {
+              fileIds = cloudDoc.fileIds;
+            }
+          }
+
+          if (!fileIds.length) throw new Error("No photos found in tag or cloud");
+
+          guestPayload = {
+            cloud: meta.c,
+            title: meta.t || meta.k,
+            fileIds,
+            pin: meta.p || "",
+            studio: meta.s || ""
+          };
         }
 
         if (guestPayload.studio) {
@@ -1433,7 +1569,7 @@
       } catch (err) {
         document.getElementById("guestHeading").textContent = "Photos Not Found";
         document.getElementById("guestSub").innerHTML =
-          `Map list blocked (${err.message || "Access Denied"}).<br/>` +
+          `Map list blocked or empty (${err.message || "Access Denied"}).<br/>` +
           `Cloudinary Dashboard &rarr; Settings &rarr; Security &rarr; Restricted image types me <b>Resource list</b> uncheck karke Save karein.`;
       }
     }
